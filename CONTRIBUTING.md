@@ -65,6 +65,8 @@ pnpm build
 npx tsc --noEmit
 ```
 
+Thứ tự này quan trọng: `PageProps` là type do Next sinh trong `.next/types` lúc build. Chạy `npx tsc --noEmit` một mình trên clone mới sẽ báo `Cannot find name 'PageProps'` ở mọi page — không phải lỗi code, chỉ là chưa build lần nào.
+
 Với thay đổi giao diện, kèm ảnh chụp ở bốn cấu hình: **1440 light, 1440 dark, 390 light, và `/vi`**.
 
 Với thay đổi nội dung có lệnh shell: **mọi lệnh phải chạy thật**, dán output thật. Không chép lệnh từ tài liệu mà chưa chạy.
