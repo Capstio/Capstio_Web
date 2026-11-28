@@ -319,7 +319,7 @@
         {
           "id": "privacy",
           "title": "Where your data goes",
-          "intro": "Requests go straight to the provider you pick, not through Tekmium servers. With AI turned on, the conversation's context is sent to that provider.",
+          "intro": "Requests go straight to the provider you pick, not through Capstio servers. With AI turned on, the conversation's context is sent to that provider.",
           "note": "Secrets are masked before sending by a pattern-based filter. If you need full certainty, use a local model through Ollama."
         }
       ],

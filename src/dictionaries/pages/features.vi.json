@@ -421,7 +421,7 @@
         {
           "id": "privacy",
           "title": "Dữ liệu đi đâu",
-          "intro": "Yêu cầu đi thẳng tới nhà cung cấp bạn chọn, không qua server Tekmium. Khi bật AI, ngữ cảnh của cuộc trò chuyện được gửi tới nhà cung cấp đó.",
+          "intro": "Yêu cầu đi thẳng tới nhà cung cấp bạn chọn, không qua máy chủ Capstio. Khi bật AI, ngữ cảnh của cuộc trò chuyện được gửi tới nhà cung cấp đó.",
           "note": "Secret được che trước khi gửi bằng bộ lọc dựa trên nhận dạng mẫu. Muốn chắc chắn tuyệt đối, hãy dùng model chạy trên máy qua Ollama."
         }
       ],
