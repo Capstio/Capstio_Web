@@ -1,23 +1,16 @@
 import { Info } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComingSoon, comingSoonMetadata } from "@/components/page/coming-soon";
-import { CommandBlock } from "@/components/page/command-block";
-import { FeatureLinkCard, FeaturePoints } from "@/components/page/feature-page";
-import { PageSection } from "@/components/page/page-section";
-import { PageShell } from "@/components/page/page-shell";
 import { Card } from "@/components/ui";
 import { getDictionary, getPageCopy } from "@/lib/dictionaries";
 import { hasLocale, type Locale } from "@/lib/i18n";
 import { pageMetadata } from "@/lib/seo";
-import {
-  featureKeys,
-  lastSegment,
-  technologyHref,
-  technologyKeys,
-  type FeatureKey,
-  type TechnologyKey,
-} from "@/lib/site-nav";
+import { featureKeys, technologyHref, type FeatureKey, type TechnologyKey } from "@/lib/site-nav";
+import { ComingSoon, comingSoonMetadata } from "./coming-soon";
+import { CommandBlock } from "./command-block";
+import { FeatureLinkCard, FeaturePoints } from "./feature-page";
+import { PageSection } from "./page-section";
+import { PageShell } from "./page-shell";
 
 // Copy of one technology page in src/dictionaries/pages/technology.<locale>.json
 // (`pages.<technologyKey>`). Declaring the shape here makes the JSON checked
@@ -52,15 +45,10 @@ type TechCopy = {
   related: readonly string[];
 };
 
-// Only the technology pages in the footer exist; any other slug is a 404 (the
-// lookup below; cacheComponents rules out dynamicParams).
-export function generateStaticParams() {
-  return technologyKeys.map((key) => ({ slug: lastSegment(technologyHref[key]) }));
-}
-
-function technologyFor(slug: string): TechnologyKey | undefined {
-  return technologyKeys.find((key) => lastSegment(technologyHref[key]) === slug);
-}
+// A technology page. The four routes at the site root (/docker-manager,
+// /pm2-gui, /systemd-gui, /ssh-client-mac) each call this with their own key,
+// so the page, its metadata and its breadcrumb path can never drift apart.
+// A key without written copy renders the shared coming-soon page.
 
 function isFeatureKey(value: string): value is FeatureKey {
   return (featureKeys as readonly string[]).includes(value);
@@ -74,24 +62,15 @@ async function loadTechnologyCopy(lang: Locale, key: TechnologyKey) {
   return pages[key];
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/[lang]/technology/[slug]">): Promise<Metadata> {
-  const { lang, slug } = await params;
-  const key = technologyFor(slug);
-  if (!hasLocale(lang) || !key) return {};
+export async function technologyMetadata(lang: Locale, key: TechnologyKey): Promise<Metadata> {
   const page = await loadTechnologyCopy(lang, key);
   if (page) return pageMetadata(lang, technologyHref[key], page.meta);
   const { footer } = await getDictionary(lang);
   return comingSoonMetadata(lang, technologyHref[key], footer.links[key]);
 }
 
-export default async function TechnologyPage({
-  params,
-}: PageProps<"/[lang]/technology/[slug]">) {
-  const { lang, slug } = await params;
-  const key = technologyFor(slug);
-  if (!hasLocale(lang) || !key) notFound();
+export async function TechnologyPage({ lang, topic: key }: { lang: string; topic: TechnologyKey }) {
+  if (!hasLocale(lang)) notFound();
 
   const page = await loadTechnologyCopy(lang, key);
   if (!page) {

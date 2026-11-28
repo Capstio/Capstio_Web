@@ -1,10 +1,16 @@
-import { featureHref, featureKeys } from "./site-nav";
+import {
+  featureHref,
+  featureKeys,
+  solutionHref,
+  technologyHref,
+  technologyKeys,
+} from "./site-nav";
 
 // Every route of the site, by path without a language prefix. "page" has real
 // content and goes into the sitemap; "soon" is a short coming-soon page that
-// carries noindex and stays out of the sitemap until it is written. Paths are
-// literal (except the feature pages, one per feature key) so a navigation
-// change cannot silently drop a route from here.
+// carries noindex and stays out of the sitemap until it is written. The
+// navigation pages read their paths from lib/site-nav, so changing a href
+// there moves the sitemap entry with it; the rest are literal.
 export type PageKind = "page" | "soon";
 
 export type SitePage = { path: string; kind: PageKind };
@@ -20,13 +26,10 @@ export const sitePages: readonly SitePage[] = [
   ...featureKeys.map((key): SitePage => ({ path: featureHref[key], kind: "page" })),
   { path: "/download", kind: "page" },
 
-  { path: "/solutions/agency", kind: "page" },
-  { path: "/solutions/indie-developer", kind: "page" },
-  { path: "/solutions/startup-ops", kind: "soon" },
-  { path: "/technology/docker-manager", kind: "page" },
-  { path: "/technology/pm2-gui", kind: "page" },
-  { path: "/technology/systemd-gui", kind: "page" },
-  { path: "/technology/ssh-client-for-mac", kind: "page" },
+  { path: solutionHref.agency, kind: "page" },
+  { path: solutionHref.indie, kind: "page" },
+  { path: solutionHref.startupOps, kind: "soon" },
+  ...technologyKeys.map((key): SitePage => ({ path: technologyHref[key], kind: "page" })),
   { path: "/insights", kind: "soon" },
   { path: "/about", kind: "soon" },
   { path: "/brand", kind: "soon" },

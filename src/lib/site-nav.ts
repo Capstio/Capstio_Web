@@ -32,8 +32,8 @@ export const solutionKeys = ["agency", "indie", "startupOps"] as const;
 export type SolutionKey = (typeof solutionKeys)[number];
 
 export const solutionHref: Record<SolutionKey, string> = {
-  agency: "/solutions/agency",
-  indie: "/solutions/indie-developer",
+  agency: "/solutions/agencies",
+  indie: "/solutions/indie-developers",
   startupOps: "/solutions/startup-ops",
 };
 
@@ -67,15 +67,18 @@ export const downloadGuideHref = "/download";
 export const technologyKeys = ["dockerManager", "pm2Gui", "systemdGui", "sshClient"] as const;
 export type TechnologyKey = (typeof technologyKeys)[number];
 
+// Technology pages sit at the root, as the site map in the marketing brief
+// proposes (/docker-manager, not /technology/docker-manager): they are
+// standalone search landing pages, not children of a hub page that exists.
 export const technologyHref: Record<TechnologyKey, string> = {
-  dockerManager: "/technology/docker-manager",
-  pm2Gui: "/technology/pm2-gui",
-  systemdGui: "/technology/systemd-gui",
-  sshClient: "/technology/ssh-client-for-mac",
+  dockerManager: "/docker-manager",
+  pm2Gui: "/pm2-gui",
+  systemdGui: "/systemd-gui",
+  sshClient: "/ssh-client-mac",
 };
 
-// The path segment after the parent of a nested page, for example "agency"
-// from "/solutions/agency".
+// The last path segment, used for a nested page's slug, for example
+// "agencies" from "/solutions/agencies".
 export function lastSegment(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
