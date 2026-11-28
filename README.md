@@ -11,6 +11,8 @@ pnpm build
 
 Next.js ở đây là phiên bản mới, khác nhiều so với bản cũ. Đọc `AGENTS.md` và tài liệu trong `node_modules/next/dist/docs/` trước khi sửa routing hoặc caching.
 
+Trước khi mở PR, đọc `CONTRIBUTING.md`: mọi PR phải gắn với issue (`Closes #12`), và workflow `PR links an issue` sẽ chặn nếu thiếu.
+
 ## Cấu trúc
 
 - `src/app/[lang]/`: layout gốc và các trang. Mỗi ngôn ngữ có URL riêng: tiếng Anh (ngôn ngữ mặc định) ở gốc (`/`, `/features`), tiếng Việt dưới `/vi` (`/vi`, `/vi/features`).

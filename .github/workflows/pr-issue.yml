@@ -1,0 +1,57 @@
+name: PR links an issue
+
+# Every PR must point at the issue it solves (see CONTRIBUTING.md). The pull
+# request template asks for it, but a template can be deleted; this check makes
+# it a real gate. It needs no secrets, so it also runs on pull requests from
+# forks.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  issue-link:
+    # Dependabot opens its own PRs and has no issue to link.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require Closes / Fixes / Refs, or an explicit "No issue:"
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+
+          body="${PR_BODY:-}"
+
+          # Closes #12 · Fixes #7 · Refs #13 (case-insensitive, any of them).
+          if printf '%s' "$body" | grep -Eiq '(closes|fixes|refs|resolves)[[:space:]]+#[0-9]+'; then
+            echo "OK: the description links an issue."
+            exit 0
+          fi
+
+          # The one allowed exception, stated on purpose.
+          if printf '%s' "$body" | grep -Eiq 'no issue:[[:space:]]*[^[:space:]]'; then
+            echo "OK: the description declares 'No issue:' with a reason."
+            exit 0
+          fi
+
+          cat <<'MSG'
+          ::error::This pull request does not link an issue.
+
+          Add one of these lines to the description:
+
+              Closes #12     the PR finishes the issue
+              Fixes #7       same, for a bug
+              Refs #13       related, but not finished
+
+          If the work genuinely has no issue (a typo or formatting fix that
+          changes no behaviour), add a line stating why:
+
+              No issue: <reason>
+
+          See CONTRIBUTING.md, rule 1.
+          MSG
+          exit 1
