@@ -1,0 +1,117 @@
+{
+  "pages": {
+    "dockerManager": {
+      "meta": {
+        "title": "Docker GUI trên Mac, quản lý VPS qua SSH",
+        "description": "Giao diện Docker cho Mac đọc engine trên VPS qua SSH chuẩn: container, image, volume, network, kèm phần dọn dẹp xem trước dung lượng thu hồi trước khi xoá."
+      },
+      "title": "Docker GUI cho những container không nằm trên máy Mac",
+      "intro": "Mở Docker Desktop sáng thứ Hai, danh sách trống trơn: không container, không image. Không có gì hỏng — app đang nhìn engine Docker trên máy Mac, còn container của bạn chạy trên VPS.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa ra mắt",
+          "body": "Trang này mô tả Docker manager theo thiết kế. Hôm nay chưa có bản cài nào; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "two-worlds",
+          "title": "Vì sao Docker Desktop trống",
+          "intro": "Docker Desktop chạy engine Linux của riêng nó trong một máy ảo trên Mac. Thứ gì bạn khởi động ở đó sống trong engine đó: image, container, dung lượng đĩa của nó. VPS của bạn chạy engine thứ hai, và hai bên không chia sẻ gì.",
+          "points": [
+            {
+              "title": "Docker Desktop",
+              "body": "Hiện engine bên trong máy Mac. Image bạn pull về để thử nghiệm nằm lại trong engine đó, trên đúng chiếc máy đó. Không thao tác nào ở đó chạm tới VPS."
+            },
+            {
+              "title": "Engine trên VPS",
+              "body": "Giữ những container phục vụ traffic thật, với image, volume và đĩa riêng. Nó vẫn chạy khi máy Mac của bạn ngủ. Đây là engine mà phần còn lại của trang nói tới."
+            }
+          ]
+        },
+        {
+          "id": "what-to-see",
+          "title": "Một Docker host gồm những gì",
+          "intro": "Một Docker host có bốn loại đối tượng. Bạn chỉ nhìn một loại; ba loại còn lại làm đầy đĩa. Bắt đầu từ container, rồi xem ba loại âm thầm phình ra.",
+          "points": [
+            {
+              "title": "Container",
+              "body": "Container đang chạy là một tiến trình có filesystem và network riêng. Khi dừng, nó vẫn nằm trên đĩa cho tới khi bạn xoá. Server chạy cả năm thường có cả một cột như vậy."
+            },
+            {
+              "title": "Image",
+              "body": "Image là bản mẫu để container khởi động. Mỗi lần deploy build image mới, image cũ vẫn ở lại trên đĩa. Build lại với cùng tag thì image trước đó mất tag chứ không bị xoá."
+            },
+            {
+              "title": "Volume",
+              "body": "Volume là nơi dữ liệu sống lâu hơn container đã ghi ra nó: database, file upload, cache. Xoá container không đụng tới volume. Đó là mục đích của volume, và cũng là cách host dần có những volume chẳng ai nhớ."
+            },
+            {
+              "title": "Network",
+              "body": "Compose tạo một network cho mỗi project, và docker compose down xoá nó đi. Network chỉ sống sót khi file compose khai báo external. Network rỗng tốn gần như không đáng kể, nhưng làm danh sách dài ra."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Ba lệnh trả lời phần lớn câu hỏi",
+          "intro": "Trước khi mở bất kỳ giao diện nào, ba lệnh cho biết vấn đề nằm ở container hay ở chỗ khác. Chạy chúng qua SSH trên server, hoặc trong terminal của Capstio. Cả ba đều không cần plugin hay công cụ thêm trên host.",
+          "commands": [
+            {
+              "command": "docker ps",
+              "caption": "Cái gì đang chạy, và chạy ở cổng nào"
+            },
+            {
+              "command": "docker compose ps -a",
+              "caption": "Mọi service của một project, kể cả service đã thoát; chạy trong thư mục có file compose"
+            },
+            {
+              "command": "docker system df",
+              "caption": "Image, container và volume chiếm bao nhiêu đĩa, trong đó bao nhiêu là chưa dùng"
+            }
+          ],
+          "note": "Cả ba đều không thay đổi gì, nên chạy trên server thật cũng an toàn. Trong lần chạy dựng trang này, docker ps liệt kê hai container, còn docker compose ps -a cho thấy thêm một container đã thoát. Nếu cả ba đều bình thường thì vấn đề nằm phía trên Docker: proxy, bản ghi DNS hay chính app."
+        },
+        {
+          "id": "reclaim-space",
+          "title": "Thu hồi dung lượng, sau khi xem trước",
+          "intro": "Một lần dọn dẹp xoá container đã dừng, image không dùng và network không dùng; volume chỉ bị xoá khi bạn yêu cầu. Phần xem trước không tốn gì và cho thấy lệnh sẽ lấy đi những gì. Đọc con số đó trước, rồi chạy khi không ai deploy.",
+          "points": [
+            {
+              "title": "Một lần dọn dẹp lấy đi gì",
+              "body": "Container đã dừng, image không dùng, network không dùng và build cache. Mỗi thứ đều là phần không container nào đang chạy dùng tới. Lệnh là docker system prune; thiếu cờ -a thì nó bỏ qua image còn tag."
+            },
+            {
+              "title": "Thứ nó không đụng tới",
+              "body": "Volume còn dữ liệu vẫn nằm đó cho tới khi bạn thêm --volumes. Container đang chạy cũng không bị xoá. Vì vậy dọn dẹp không giống với reset."
+            }
+          ],
+          "note": "Đo trên một máy thử với ba service Compose và một lần build lại: 5 image, 117.1MB, 16.82MB thu hồi được (14%). Phần thu hồi đó là image không container nào dùng. Server của bạn sẽ ra số khác; hình dạng mới là thứ lặp lại."
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của Docker manager",
+        "intro": "Với việc vận hành một Docker host trên VPS, trang này phủ phần việc hằng ngày: liệt kê, log, shell, dọn dẹp. Nó không thay phần viết và build image của Docker Desktop. Và nó cần Docker đã cài sẵn trên server.",
+        "items": [
+          {
+            "title": "Docker phải có sẵn trên server",
+            "body": "Capstio nối vào engine Docker mà VPS đang chạy. Nó không cài Docker, không khởi động daemon, không thêm user vào group docker. Nếu docker ps lỗi qua SSH thì không có gì để liệt kê, và cách sửa nằm ở server."
+          },
+          {
+            "title": "macOS 15 trở lên, chưa phát hành",
+            "body": "App chạy trên macOS 15 trở lên, ưu tiên Apple Silicon. Bản 0.1.0 chưa ra mắt, nên trang này mô tả Docker manager làm gì, không phải bản cài bạn tải hôm nay."
+          },
+          {
+            "title": "Không thay được mọi việc Docker Desktop làm",
+            "body": "Đây là công cụ vận hành host đang chạy: container, image, volume, network, log, dọn dẹp. Việc viết Dockerfile, chạy từng bước build và dựng file compose từ đầu vẫn ở editor của bạn."
+          }
+        ]
+      },
+      "related": ["docker", "apps"]
+    }
+  }
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { withArrow } from "@/components/home/with-arrow";
 import { PageMotion } from "@/components/motion/page-motion";
-import { Container, DownloadButton, Section } from "@/components/ui";
+import { ButtonLink, Container, DownloadButton, Section } from "@/components/ui";
 import { getDictionary, getPageCopy } from "@/lib/dictionaries";
 import { localizePath, type Locale } from "@/lib/i18n";
 import { breadcrumbJsonLd, jsonLd, type Crumb } from "@/lib/seo";
@@ -13,10 +13,14 @@ const ctaHeadingId = "page-cta-heading";
 
 // The frame of every sub-page, inside the [lang] layout's header and footer:
 // breadcrumb (Home › … › this page), the page's only h1 and its intro, the
-// page content, then a closing download band that reuses the home call to
-// action. Calm and document-like: no sea scene. It also writes the
-// BreadcrumbList structured data from the same trail, so the visible
-// breadcrumb and search engines always agree.
+// page content, then a closing band that reuses the home call to action. Calm
+// and document-like: no sea scene. It also writes the BreadcrumbList
+// structured data from the same trail, so the visible breadcrumb and search
+// engines always agree.
+//
+// A page that describes an unreleased build passes `soon`: the band keeps its
+// shape but offers the release notes instead of a download button, so the page
+// never claims a build you can install today.
 //
 // `trail` runs from the first step after Home to this page; its last crumb
 // is the current page (not a link). Every crumb needs a real path: leave out
@@ -29,6 +33,7 @@ export async function PageShell({
   trail,
   title,
   intro,
+  soon,
   children,
 }: {
   lang: Locale;
@@ -36,6 +41,10 @@ export async function PageShell({
   title: string;
   // Phrasing content only (text, links, code): it is rendered in a <p>.
   intro?: ReactNode;
+  // Closing band for a page that describes an unreleased build: the same
+  // band, without a download button. The copy comes from the page's own
+  // dictionary, so each page can say what is coming in its own words.
+  soon?: { title: string; body: string; cta: string };
   children?: ReactNode;
 }) {
   const [{ home }, common] = await Promise.all([
@@ -91,22 +100,43 @@ export async function PageShell({
               id={ctaHeadingId}
               className="text-[1.75rem] leading-[2.125rem] font-bold text-balance text-strong lg:text-[2.25rem] lg:leading-[2.75rem]"
             >
-              <span className="md:block">{home.hero.title}</span> {home.hero.titleAccent}
+              {soon ? (
+                soon.title
+              ) : (
+                <>
+                  <span className="md:block">{home.hero.title}</span> {home.hero.titleAccent}
+                </>
+              )}
             </h2>
-            <p className="max-w-180 text-base leading-6 text-soft">{home.cta.subtitle}</p>
-            <DownloadButton href={downloadHref} size="lg" className="h-13 w-full md:w-57">
-              {home.hero.cta}
-            </DownloadButton>
-            {/* Muted text is under 4.5:1 on the light card, so light uses soft. */}
-            <p className="text-[0.8125rem] leading-4 text-soft dark:text-muted">
-              {home.cta.requirement} ·{" "}
-              <Link
-                href={localizePath(lang, topLinkHref.releaseNotes)}
-                className="whitespace-nowrap underline-offset-4 hover:text-strong hover:underline"
-              >
-                {withArrow(home.cta.releaseNotes)}
-              </Link>
+            <p className="max-w-180 text-base leading-6 text-soft">
+              {soon ? soon.body : home.cta.subtitle}
             </p>
+            {soon ? (
+              <ButtonLink
+                href={localizePath(lang, topLinkHref.releaseNotes)}
+                variant="secondary"
+                size="lg"
+                className="h-13 w-full md:w-57"
+              >
+                {soon.cta}
+              </ButtonLink>
+            ) : (
+              <>
+                <DownloadButton href={downloadHref} size="lg" className="h-13 w-full md:w-57">
+                  {home.hero.cta}
+                </DownloadButton>
+                {/* Muted text is under 4.5:1 on the light card, so light uses soft. */}
+                <p className="text-[0.8125rem] leading-4 text-soft dark:text-muted">
+                  {home.cta.requirement} ·{" "}
+                  <Link
+                    href={localizePath(lang, topLinkHref.releaseNotes)}
+                    className="whitespace-nowrap underline-offset-4 hover:text-strong hover:underline"
+                  >
+                    {withArrow(home.cta.releaseNotes)}
+                  </Link>
+                </p>
+              </>
+            )}
           </div>
         </Container>
       </Section>
