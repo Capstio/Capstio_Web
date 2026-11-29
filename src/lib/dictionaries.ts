@@ -59,6 +59,10 @@ const loaders = {
     () => import("../dictionaries/pages/download.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/download.en.json").then((m) => m.default),
   ),
+  technology: page(
+    () => import("../dictionaries/pages/technology.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/technology.en.json").then((m) => m.default),
+  ),
 };
 
 export type PageCopyId = keyof typeof loaders;

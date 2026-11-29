@@ -1,0 +1,117 @@
+{
+  "pages": {
+    "dockerManager": {
+      "meta": {
+        "title": "Docker GUI for Mac over SSH, a Docker Desktop alternative",
+        "description": "A Docker GUI for Mac that reads the engine on your VPS over standard SSH: containers, images, volumes and networks, with a cleanup you preview before it runs."
+      },
+      "title": "A Docker GUI for the containers that are not on your Mac",
+      "intro": "You open Docker Desktop on a Monday morning and the list is empty: no container, no image. Nothing broke — the app is looking at the Docker engine on your Mac, and your containers run on a VPS.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not out yet",
+          "body": "This page describes the Docker manager as designed. There is no build to install today; the release notes page says when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "two-worlds",
+          "title": "Why Docker Desktop shows an empty list",
+          "intro": "Docker Desktop runs a Linux engine of its own inside a virtual machine on your Mac. Anything you start there lives in that engine: its images, its containers, its disk usage. Your VPS runs a second engine, and the two share nothing.",
+          "points": [
+            {
+              "title": "Docker Desktop",
+              "body": "Shows the engine inside your Mac. An image you pull to try something out stays in that engine, on that laptop. Nothing you do there reaches the VPS."
+            },
+            {
+              "title": "The VPS engine",
+              "body": "Holds the containers that serve real traffic, with its own images, volumes and disk. It keeps running while your Mac sleeps. This is the engine the rest of this page is about."
+            }
+          ]
+        },
+        {
+          "id": "what-to-see",
+          "title": "What a Docker host is made of",
+          "intro": "A Docker host holds four kinds of objects. You look at one of them; the other three fill the disk. Start with containers, then check the three that grow without anyone noticing.",
+          "points": [
+            {
+              "title": "Containers",
+              "body": "A running container is a process with its own filesystem and network. When it stops, it stays on disk until you remove it. A host up for a year usually shows a column of them."
+            },
+            {
+              "title": "Images",
+              "body": "An image is the template a container starts from. Every deploy that builds a new image leaves the previous one on disk. Rebuilding with the same tag untags the old image rather than removing it."
+            },
+            {
+              "title": "Volumes",
+              "body": "A volume is where data outlives the container that wrote it: the database, the uploads, the cache. Removing a container leaves its volume alone. That is the point of a volume, and how a host collects volumes nobody remembers."
+            },
+            {
+              "title": "Networks",
+              "body": "Compose creates one network per project, and taking the project down removes it again. A network outlives that only when the compose file marks it external. An empty network costs almost nothing, but it makes the list long."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Three commands that answer most questions",
+          "intro": "Before you open any interface, three commands tell you whether the problem is a container or something else. Run them over SSH on the server, or in the terminal inside Capstio. None of them needs a plugin or an extra tool on the host.",
+          "commands": [
+            {
+              "command": "docker ps",
+              "caption": "What is running right now, and on which port"
+            },
+            {
+              "command": "docker compose ps -a",
+              "caption": "Every service of one project, including the ones that exited; run it in the folder holding the compose file"
+            },
+            {
+              "command": "docker system df",
+              "caption": "How much disk images, containers and volumes take, and how much of it is unused"
+            }
+          ],
+          "note": "None of the three changes anything, so all of them are safe on a live server. In the run behind this page, docker ps listed two containers; docker compose ps -a also showed a third that had exited. If all three look normal, the problem sits above Docker: the proxy, the DNS record or the app itself."
+        },
+        {
+          "id": "reclaim-space",
+          "title": "Reclaiming space, after the preview",
+          "intro": "A cleanup removes stopped containers, unused images and unused networks, and volumes only when you ask for them. The preview costs nothing and shows what the command would take. Read that number first, then run the cleanup when nobody is deploying.",
+          "points": [
+            {
+              "title": "What a cleanup takes",
+              "body": "Stopped containers, unused images, unused networks and the build cache. Each one is a thing no running container uses. The command is docker system prune; without the -a flag it skips images that still carry a tag."
+            },
+            {
+              "title": "What it never touches",
+              "body": "A volume that still holds data stays until you pass --volumes. Running containers are not removed either. That is why a cleanup is not the same as a reset."
+            }
+          ],
+          "note": "Measured on one test machine with three Compose services and one rebuild: 5 images at 117.1MB, of which 16.82MB reclaimable (14%). The reclaimable part is the image no container was using. Your server will print different numbers; the shape repeats."
+        }
+      ],
+      "limits": {
+        "title": "Limits of the Docker manager",
+        "intro": "For operating a Docker host on a VPS, this covers the daily work: listing, logs, shells, cleanup. It does not replace the parts of Docker Desktop that write and build images. It also assumes Docker is already installed and running on the server.",
+        "items": [
+          {
+            "title": "Docker has to be on the server already",
+            "body": "Capstio connects to the Docker engine your VPS already runs. It does not install Docker, start the daemon, or add your user to the docker group. If docker ps fails over SSH, there is nothing to list and the fix belongs on the server."
+          },
+          {
+            "title": "macOS 15 or later, and not released yet",
+            "body": "The app runs on macOS 15 or later, Apple Silicon first. Version 0.1.0 has not shipped, so this page describes what the Docker manager does, not a build you can install today."
+          },
+          {
+            "title": "Not every Docker Desktop workflow",
+            "body": "This is for running a host that is already up: containers, images, volumes, networks, logs, cleanup. Writing a Dockerfile, stepping through a build and composing a file from scratch stay in your editor."
+          }
+        ]
+      },
+      "related": ["docker", "apps"]
+    }
+  }
+}
