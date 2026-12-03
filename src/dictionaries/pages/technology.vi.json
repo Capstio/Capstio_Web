@@ -112,6 +112,108 @@
         ]
       },
       "related": ["docker", "apps"]
+    },
+    "systemdGui": {
+      "meta": {
+        "title": "systemd GUI trên Mac: unit lỗi và journal phía sau nó",
+        "description": "systemctl GUI trên Mac qua SSH: quản lý unit systemd, đọc journal phía sau lỗi, restart, bật khi khởi động, và copy lệnh sau mỗi nút."
+      },
+      "title": "systemd GUI cho cái service chết lúc 2 giờ sáng",
+      "intro": "2 giờ sáng, một cảnh báo đổ về: service của bạn đã chết. Bạn ssh vào, chạy systemctl status, và nhận về đúng một dòng Active: failed, không kèm lý do. Lý do nằm trong journal: ba dòng journalctl thường chỉ ra file config thiếu hay cổng đã bị chiếm.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa ra mắt",
+          "body": "Trang này mô tả phần systemd theo thiết kế. Hôm nay chưa có bản cài nào; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "journal",
+          "title": "status cho biết có gì, journal cho biết vì sao",
+          "intro": "systemctl status là bản tóm tắt, không phải chẩn đoán. Nó cho biết unit còn active hay không, mã thoát lần cuối, và vài dòng log gần nhất nếu unit kịp ghi tới đó. Service chết trước khi kịp ghi gì sẽ hiện phần đuôi trống hoặc dừng đúng lúc sự cố.",
+          "points": [
+            {
+              "title": "status thực sự hiện gì",
+              "body": "Active, inactive, failed hay activating; thời điểm khởi động gần nhất; PID chính; vài dòng journal. Đủ để biết có chuyện, hiếm khi đủ để biết chuyện gì."
+            },
+            {
+              "title": "journal giữ những gì",
+              "body": "Mọi dòng unit ghi ra stdout và stderr, cộng phần systemd ghi về nó: ExecStart nào đã chạy, mã thoát, tín hiệu. Lỗi đầu tiên thường nằm ngay sau lúc khởi động, không phải ở cuối."
+            },
+            {
+              "title": "Bắt đầu đọc từ đâu",
+              "body": "journalctl -u <unit> -n 200 cho 200 dòng cuối, đủ khi unit chết ngay sau lúc khởi động. Đọc từ ERROR đầu tiên sau mốc thời gian mà status in ra, đừng đọc từ cuối file ngược lên. Nếu unit ghi nhiều hơn thế, mở rộng cửa sổ bằng --since."
+            }
+          ],
+          "note": "Unit chết trước khi kịp ghi dòng nào là trường hợp khác. Xem đường dẫn ExecStart, EnvironmentFile mà nó trỏ tới, và user nó chạy dưới quyền. Khi đó journal hiện kernel từ chối quyền, chứ không phải app phàn nàn."
+        },
+        {
+          "id": "one-list",
+          "title": "Service systemd nằm cạnh app Compose và PM2",
+          "intro": "Phần lớn server chạy nhiều thứ một lúc: một project Compose, một process PM2, một unit ai đó bật từ hai năm trước. Capstio nhận ra cả ba và xếp chung một danh sách, để bạn không phải nhớ công cụ nào khởi động cái gì.",
+          "points": [
+            {
+              "title": "Unit nằm ở đâu",
+              "body": "Hai chỗ: /etc/systemd/system cho unit hệ thống, ~/.config/systemd/user cho unit chạy dưới user của bạn. Capstio đọc cả hai qua SSH."
+            },
+            {
+              "title": "Thao tác riêng của systemd",
+              "body": "Bật hoặc tắt khi khởi động, và daemon-reload để đọc lại file unit sau khi sửa. Cả hai là của riêng systemd, nên chỉ hiện trên app systemd."
+            },
+            {
+              "title": "Một danh sách, ba runtime",
+              "body": "Một unit, một project Compose và một process PM2 đứng cạnh nhau dưới cùng nhãn Restart, Stop và Start. Lệnh phía sau mỗi nút đổi theo runtime."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Ba lệnh nên nhớ",
+          "intro": "Không cần app vẫn làm được mọi thứ ở đây. Đây là ba lệnh mà các thao tác systemd đứng sau, và cũng là ba lệnh để gõ khi bạn chỉ có một shell.",
+          "commands": [
+            {
+              "command": "systemctl status <unit>",
+              "caption": "Unit có đang chạy không, mã thoát lần cuối, và một đoạn log xem trước"
+            },
+            {
+              "command": "journalctl -u <unit> -n 200",
+              "caption": "200 dòng log cuối của unit đó, cũ nhất trước — thường đủ để thấy nguyên nhân"
+            },
+            {
+              "command": "systemctl restart <unit>",
+              "caption": "Dừng rồi chạy lại unit; lệnh này gỡ một process kẹt, không giải thích vì sao nó kẹt"
+            }
+          ],
+          "note": "Cả ba đều không sửa file unit. Hai lệnh đầu chỉ đọc; lệnh thứ ba khởi động lại đúng service được gọi tên. Với unit của root, cả ba có thể cần sudo."
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của phần systemd",
+        "intro": "Trang này phủ đúng việc bạn làm khi một service trục trặc: xem, đọc journal, restart, bật hoặc tắt khi khởi động. Nó không viết file unit, và nó cần systemd là init system trên server.",
+        "items": [
+          {
+            "title": "systemd phải là init system",
+            "body": "Capstio đọc những unit mà systemd đang quản. Trên server khởi động bằng thứ khác thì không có unit nào để đọc, nên phần systemd được ẩn đi thay vì hiện rỗng."
+          },
+          {
+            "title": "Alpine dùng OpenRC, trang này không áp dụng",
+            "body": "Alpine Linux dùng OpenRC, không phải systemd. Trên đó không có systemctl và không có journalctl, nên server chạy Alpine không bao giờ hiện các thao tác systemd. Tính năng không áp dụng ở đó sẽ được ẩn."
+          },
+          {
+            "title": "Có unit cần root hoặc sudo",
+            "body": "Unit hệ thống trong /etc/systemd/system thường cần root để đọc journal hay restart. Unit user trong ~/.config/systemd/user thì không. Nếu đọc ra rỗng, kiểm tra bạn đang xem loại nào."
+          },
+          {
+            "title": "macOS 15 trở lên, chưa phát hành",
+            "body": "App chạy trên macOS 15 trở lên, ưu tiên Apple Silicon. Bản 0.1.0 chưa ra mắt, nên trang này mô tả phần systemd làm gì, không phải bản cài bạn tải hôm nay."
+          }
+        ]
+      },
+      "related": ["apps", "sshSecurity"]
     }
   }
 }

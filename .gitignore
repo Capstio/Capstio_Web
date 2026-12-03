@@ -30,6 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
+# agent session state (pastes, scratch output)
+.codewhale/
+
 # env files (can opt-in for committing if needed)
 .env*
 
