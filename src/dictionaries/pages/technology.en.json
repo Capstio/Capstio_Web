@@ -112,6 +112,108 @@
         ]
       },
       "related": ["docker", "apps"]
+    },
+    "systemdGui": {
+      "meta": {
+        "title": "systemd GUI for Mac: a failed unit, and the journal behind it",
+        "description": "A systemctl GUI for Mac over SSH: manage systemd units, read the journal behind a failure, restart, enable at boot, and copy the command behind every button."
+      },
+      "title": "A systemd GUI for the service that failed at 2am",
+      "intro": "At 2am an alert says one service is down. You ssh in, run systemctl status, and get Active: failed with no reason on it. The reason sits in the journal: three lines of journalctl usually name the missing config file or the taken port.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not out yet",
+          "body": "This page describes the systemd view as designed. There is no build to install today; the release notes page says when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "journal",
+          "title": "status tells you what, the journal tells you why",
+          "intro": "systemctl status is a summary, not a diagnosis. It reports whether the unit is active, the last exit code, and the last few log lines if the unit got that far. A service that died before writing anything shows an empty tail or stops at the crash.",
+          "points": [
+            {
+              "title": "What status actually shows",
+              "body": "Active, inactive, failed or activating; the time of the last start; the main PID; a few journal lines. Enough to know something is wrong, rarely enough to know what."
+            },
+            {
+              "title": "What the journal holds",
+              "body": "Every line the unit wrote to stdout and stderr, plus what systemd wrote about it: which ExecStart ran, the exit status, the signal. The first error usually lands just after the start, not at the bottom."
+            },
+            {
+              "title": "Where to start reading",
+              "body": "journalctl -u <unit> -n 200 gives the last 200 lines, which covers a unit that died soon after starting. Start at the first ERROR after the start time that status printed, not at the end of the file. If the unit logged more than that, widen the window with --since."
+            }
+          ],
+          "note": "A unit that dies before writing a single line is a different case. Check the ExecStart path, the EnvironmentFile it names, and the user it runs as. The journal then shows the kernel refusing a permission, not the app complaining."
+        },
+        {
+          "id": "one-list",
+          "title": "A systemd service beside the Compose and PM2 apps",
+          "intro": "Most servers run more than one thing: a Compose project, a PM2 process, a unit someone enabled two years ago. Capstio finds all three and shows them in one list, so you do not have to remember which tool started what.",
+          "points": [
+            {
+              "title": "Where units live",
+              "body": "Two places: /etc/systemd/system for system units, ~/.config/systemd/user for units that run as your own user. Capstio reads both over SSH."
+            },
+            {
+              "title": "The actions only systemd has",
+              "body": "Enable and disable at boot, and daemon-reload, which re-reads unit files after an edit. Both belong to systemd alone, so they appear on systemd apps and on nothing else."
+            },
+            {
+              "title": "One list, three runtimes",
+              "body": "A unit, a Compose project and a PM2 process stand side by side under the same Restart, Stop and Start labels. The command behind each button changes with the runtime."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Three commands worth knowing by heart",
+          "intro": "You can do all of this without an app. These are the three commands the systemd actions stand for, and the ones to type when a box gives you nothing but a shell.",
+          "commands": [
+            {
+              "command": "systemctl status <unit>",
+              "caption": "Whether the unit is running, its last exit code, and a preview of the log"
+            },
+            {
+              "command": "journalctl -u <unit> -n 200",
+              "caption": "The last 200 log lines of that unit, oldest first — usually enough to see the cause"
+            },
+            {
+              "command": "systemctl restart <unit>",
+              "caption": "Stops and starts the unit; it clears a stuck process, it does not explain one"
+            }
+          ],
+          "note": "None of the three edits a unit file. The first two only read; the third restarts the service it names. On a unit owned by root, all three may need sudo."
+        }
+      ],
+      "limits": {
+        "title": "Limits of the systemd view",
+        "intro": "This covers the work you do when a service misbehaves: look, read the journal, restart, toggle at boot. It does not write unit files, and it needs systemd to be the init system on the server.",
+        "items": [
+          {
+            "title": "systemd has to be the init system",
+            "body": "Capstio reads the units systemd already manages. On a server that boots with something else there are no units to read, so the systemd parts are hidden rather than shown empty."
+          },
+          {
+            "title": "Alpine is OpenRC, so this page does not apply",
+            "body": "Alpine Linux ships OpenRC, not systemd. There is no systemctl and no journalctl on it, so a server running Alpine never shows the systemd actions. Features that do not apply there are hidden."
+          },
+          {
+            "title": "Some units need root or sudo",
+            "body": "A system unit in /etc/systemd/system usually needs root to read its journal or restart it. A user unit in ~/.config/systemd/user does not. If a read comes back empty, check which kind you are looking at."
+          },
+          {
+            "title": "macOS 15 or later, and not released yet",
+            "body": "The app runs on macOS 15 or later, Apple Silicon first. Version 0.1.0 has not shipped, so this page describes what the systemd view does, not a build you can install today."
+          }
+        ]
+      },
+      "related": ["apps", "sshSecurity"]
     }
   }
 }
