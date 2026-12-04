@@ -214,6 +214,126 @@
         ]
       },
       "related": ["apps", "sshSecurity"]
+    },
+    "pm2Gui": {
+      "meta": {
+        "title": "PM2 GUI trên Mac: sáu server, một danh sách",
+        "description": "PM2 manager cho macOS đọc pm2 jlist qua SSH chuẩn, để bạn quản lý process pm2 trên mọi server từ một danh sách, kèm restart và log."
+      },
+      "title": "Một PM2 GUI cho sáu server, từ một máy Mac",
+      "intro": "Một buổi sáng kiểm tra sáu server: sáu phiên SSH, sáu bảng pm2 list, và một bức tường chữ trong mỗi bảng. Không có gì hỏng. Chỉ là cách kiểm tra không lớn lên cùng số server bạn dựng.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa ra mắt",
+          "body": "Trang này mô tả góc nhìn PM2 theo thiết kế. Hôm nay chưa có bản cài nào; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "six-servers",
+          "title": "Một lượt kiểm tra thực sự tốn gì",
+          "intro": "Một fleet lớn lên từng server một, nên không ai quyết định chạy sáu cái. Cách kiểm tra thì không lớn theo: vẫn là một lệnh, lặp lại.",
+          "points": [
+            {
+              "title": "Sáu bảng khác nhau",
+              "body": "Mỗi pm2 list in ra cột id, tên, mode, số lần restart, uptime, CPU và bộ nhớ của riêng nó. Trên màn hình không có gì cho biết dòng nào thuộc host nào."
+            },
+            {
+              "title": "Khoảng trống giữa chúng",
+              "body": "Mỗi phiên kết thúc bằng một phán đoán từ trí nhớ: đó là app restart hai lần, hay app ở máy khác? Không có gì chuyển tiếp giữa host này và host kia."
+            }
+          ]
+        },
+        {
+          "id": "per-user",
+          "title": "PM2 giữ danh sách theo từng user, không theo server",
+          "intro": "Đây là chỗ làm người mới bất ngờ trước tiên. PM2 là một daemon, và daemon đó sống trong thư mục home: ~/.pm2. Nó đọc PM2_HOME khi biến đó được đặt, và quay về home của người khởi động nó.",
+          "points": [
+            {
+              "title": "Hai user, hai daemon",
+              "body": "Process do deploy khởi động thì daemon root không thấy, và process của daemon root cũng không hiện với deploy. Trên máy mà lúc bạn làm bằng user mình, lúc dùng sudo, danh sách phụ thuộc vào người hỏi."
+            },
+            {
+              "title": "Vì sao đọc được danh sách từ xa",
+              "body": "PM2 in được toàn bộ bảng process dưới dạng JSON: pm2 jlist. Đó là nguồn Capstio đọc qua SSH, theo từng user. Danh sách nó hiện ra đúng là thứ bạn tự chạy lệnh sẽ thấy."
+            },
+            {
+              "title": "Khi một process có vẻ mất tích",
+              "body": "Câu hỏi đầu tiên không phải nó có crash không, mà là ai đã khởi động nó. Đọc danh sách bằng user này sẽ không thấy process do user khác chạy, và điều đó trông y hệt một process đã chết."
+            }
+          ]
+        },
+        {
+          "id": "one-list",
+          "title": "PM2 trông thế nào khi nhìn ra ngoài một server",
+          "intro": "Đọc trên nhiều host, PM2 không còn là một bức tường chữ mà thành danh sách để thao tác. Danh sách chung đó có cả project Compose và unit systemd, phần ấy nằm ở trang Apps. Phần dưới đây là thứ chỉ PM2 có.",
+          "points": [
+            {
+              "title": "Reload thay vì restart",
+              "body": "pm2 reload thay các worker của app chạy cluster mode mà không cắt kết nối đang mở. Đó là khác biệt giữa một lần deploy không ai để ý và một lần ai cũng thấy; restart thì đóng cổng trước."
+            },
+            {
+              "title": "Scale, rồi save",
+              "body": "pm2 scale đổi số instance app chạy ở cluster mode. pm2 save ghi danh sách process hiện tại xuống đĩa, và đó là thứ khiến pm2 resurrect về sau chạy được. Cả hai verb này không có trên một project Compose."
+            },
+            {
+              "title": "Không cài gì lên server",
+              "body": "Kết nối là SSH chuẩn, nên không có agent nào trên VPS và không có bước cấu hình nào cho từng host. PM2 thì vẫn phải đang chạy ở đó; đó là thứ duy nhất trang này giả định."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Ba lệnh đáng nhớ",
+          "intro": "Bạn làm được mọi thứ ở trên mà không cần app. Đây là ba lệnh mà các thao tác PM2 đứng sau, và cũng là thứ để gõ khi máy chỉ cho bạn một cái shell.",
+          "commands": [
+            {
+              "command": "pm2 list",
+              "caption": "Mọi process trên host này, kèm số lần restart, uptime và bộ nhớ, trong một bảng"
+            },
+            {
+              "command": "pm2 restart <app>",
+              "caption": "Restart một process theo tên; nó trở lại online và số lần restart tăng thêm một"
+            },
+            {
+              "command": "pm2 logs --lines 200",
+              "caption": "200 dòng cuối, của mọi process nếu bạn không nêu tên"
+            }
+          ],
+          "note": "Hai trong ba lệnh chỉ đọc. Một lần restart để app ở trạng thái online, số restart tăng lên và PID mới, đó là cách biết nó đã chạy chứ không phải lỗi."
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của góc nhìn PM2",
+        "intro": "Trang này phủ phần đọc và thao tác trên những process PM2 đã quản. Nó không cài PM2, và chỉ thấy những gì user mà nó kết nối thấy được.",
+        "items": [
+          {
+            "title": "PM2 phải có sẵn trên server",
+            "body": "Capstio đọc pm2 jlist. Nó không cài PM2, không khởi động daemon, không thêm vào boot sequence. Nếu lệnh lỗi qua SSH thì không có danh sách nào để hiện, và cách sửa nằm ở server."
+          },
+          {
+            "title": "Tầm nhìn theo user",
+            "body": "Daemon nằm trong ~/.pm2 và đọc PM2_HOME, nên process do user khác khởi động không hiện ra. Hai người trên cùng một máy có thể thấy hai danh sách khác nhau."
+          },
+          {
+            "title": "PM2 không phải systemd",
+            "body": "PM2 tự quản process của nó. Sau khi reboot, chúng trở lại chỉ khi pm2 startup đã được cấu hình và pm2 save đã chạy. Thiếu cả hai thì danh sách trống và app vẫn nằm im."
+          },
+          {
+            "title": "macOS 15 trở lên, ưu tiên Apple Silicon",
+            "body": "Không có bản cho Windows, Linux, iOS hay Android. Bản 0.1.0 chưa ra mắt, nên trang này mô tả góc nhìn PM2 theo thiết kế, không phải bản cài bạn tải hôm nay."
+          },
+          {
+            "title": "Không phải process monitor đa dụng",
+            "body": "Nó đọc trạng thái của chính PM2. Một process chưa từng thành app PM2, một vòng lặp CPU chạy hoang hay một heap cần profile vẫn thuộc về htop hoặc profiler."
+          }
+        ]
+      },
+      "related": ["apps", "recipes"]
     }
   }
 }

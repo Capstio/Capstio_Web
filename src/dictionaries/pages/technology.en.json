@@ -214,6 +214,126 @@
         ]
       },
       "related": ["apps", "sshSecurity"]
+    },
+    "pm2Gui": {
+      "meta": {
+        "title": "PM2 GUI for Mac: six servers, one process list",
+        "description": "A PM2 manager for macOS that reads pm2 jlist over standard SSH, so you manage pm2 processes on every server from one list, with restarts and logs."
+      },
+      "title": "A PM2 GUI for six servers, from one Mac",
+      "intro": "A morning check on six servers: six SSH sessions, six pm2 list tables, and a wall of text in each one. Nothing is broken. The check simply does not scale with the fleet you built.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not out yet",
+          "body": "This page describes the PM2 view as designed. There is no build to install today; the release notes page says when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "six-servers",
+          "title": "What one round of checking actually costs",
+          "intro": "A fleet grows one server at a time, so nobody ever decides to run six of them. The check does not grow with it: it is still one command, repeated.",
+          "points": [
+            {
+              "title": "Six different tables",
+              "body": "Each pm2 list prints its own id, name, mode, restart counter, uptime, CPU and memory columns. Nothing on screen says which row belongs to which host."
+            },
+            {
+              "title": "The gap between them",
+              "body": "Every session ends with a judgement from memory: was that the app that restarted twice, or the one on the other box? Nothing carries over from one host to the next."
+            }
+          ]
+        },
+        {
+          "id": "per-user",
+          "title": "PM2 keeps a list per user, not per server",
+          "intro": "This is the part that surprises people first. PM2 is a daemon, and the daemon lives in a home directory: ~/.pm2. It reads PM2_HOME when that variable is set, and falls back to the home of whoever started it.",
+          "points": [
+            {
+              "title": "Two users, two daemons",
+              "body": "A process started by deploy is invisible to the root daemon, and the root daemon's processes are invisible to deploy. On a box where you sometimes work as yourself and sometimes with sudo, the list depends on who is asking."
+            },
+            {
+              "title": "Why a remote list is possible at all",
+              "body": "PM2 will print its whole process table as JSON: pm2 jlist. That is the source Capstio reads over SSH, per user. The list it shows is the one you would get by typing the command yourself."
+            },
+            {
+              "title": "When a process looks missing",
+              "body": "The first question is not whether it crashed but who started it. A list read as one user will not show a process started as another, and that looks exactly like a process that died."
+            }
+          ]
+        },
+        {
+          "id": "one-list",
+          "title": "What PM2 looks like from outside one server",
+          "intro": "Read across hosts, PM2 stops being a wall of text and becomes a list you can act on. The shared list holds Compose projects and systemd units too, and the Apps page is where that side lives. What follows is the part only PM2 has.",
+          "points": [
+            {
+              "title": "Reload instead of restart",
+              "body": "pm2 reload replaces the workers of a cluster-mode app without dropping the connections they hold. That is the difference between a deploy nobody notices and one everybody does; restart closes the port first."
+            },
+            {
+              "title": "Scale, then save",
+              "body": "pm2 scale changes how many instances an app runs in cluster mode. pm2 save writes the current process list to disk, which is what makes a later pm2 resurrect possible. Neither verb exists on a Compose project."
+            },
+            {
+              "title": "No agent on the server",
+              "body": "The connection is standard SSH, so nothing is installed on the VPS and there is no per-host setup for the list. PM2 still has to be running there; that is the one thing this page assumes."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Three commands worth knowing by heart",
+          "intro": "You can do all of this without an app. These are the three commands the PM2 actions stand for, and the ones to type when a box gives you nothing but a shell.",
+          "commands": [
+            {
+              "command": "pm2 list",
+              "caption": "Every process on this host, with its restart counter, uptime and memory, in one table"
+            },
+            {
+              "command": "pm2 restart <app>",
+              "caption": "Restarts one process by name; it comes back online and the restart counter goes up"
+            },
+            {
+              "command": "pm2 logs --lines 200",
+              "caption": "The last 200 lines, from every process unless you name one"
+            }
+          ],
+          "note": "Two of the three only read. A restart leaves the app online with the restart counter incremented and a new PID, which is how you tell it ran rather than failed."
+        }
+      ],
+      "limits": {
+        "title": "Limits of the PM2 view",
+        "intro": "This covers reading and acting on the processes PM2 already supervises. It does not install PM2, and it sees only what the user it connects as can see.",
+        "items": [
+          {
+            "title": "PM2 has to be on the server already",
+            "body": "Capstio reads pm2 jlist. It does not install PM2, start the daemon or add it to a boot sequence. If the command fails over SSH there is no list to show, and the fix belongs on the server."
+          },
+          {
+            "title": "Visibility follows the user",
+            "body": "The daemon lives in ~/.pm2 and reads PM2_HOME, so a process started by another user does not appear. Two people on one box can each see a different list."
+          },
+          {
+            "title": "PM2 is not systemd",
+            "body": "PM2 supervises its own processes. After a reboot they return only if pm2 startup was configured and pm2 save ran. Without both, the list is empty and the apps stay down."
+          },
+          {
+            "title": "macOS 15 or later, Apple Silicon first",
+            "body": "There is no Windows, Linux, iOS or Android build. Version 0.1.0 has not shipped, so this page describes the PM2 view as designed, not a build you can install today."
+          },
+          {
+            "title": "Not a general-purpose process monitor",
+            "body": "It reads PM2's own state. A process that never became a PM2 app, a runaway CPU loop or a heap that needs profiling still belongs to htop or a profiler."
+          }
+        ]
+      },
+      "related": ["apps", "recipes"]
     }
   }
 }
