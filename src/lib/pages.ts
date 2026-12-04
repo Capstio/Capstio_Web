@@ -24,7 +24,7 @@ export const sitePages: readonly SitePage[] = [
   { path: "/solutions/indie-developer", kind: "soon" },
   { path: "/solutions/startup-ops", kind: "soon" },
   { path: "/technology/docker-manager", kind: "page" },
-  { path: "/technology/pm2-gui", kind: "soon" },
+  { path: "/technology/pm2-gui", kind: "page" },
   { path: "/technology/systemd-gui", kind: "page" },
   { path: "/technology/ssh-client-for-mac", kind: "page" },
   { path: "/insights", kind: "soon" },
