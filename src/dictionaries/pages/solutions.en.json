@@ -6,7 +6,7 @@
         "description": "A team SSH client for agencies: share SSH keys without handing over ~/.ssh, group hosts by client, and keep an ssh audit log of who changed what."
       },
       "title": "Hand a server over without handing over your ~/.ssh",
-      "intro": "A client calls at 11pm because their site is down. You need to get in, and the only person who held that key has left the company. The work is not sharing a login — it is giving out access to one client's servers without giving out everything else.",
+      "intro": "A client calls at 11pm because their site is down, and the only person who held the key has left the company. The work is not sharing a login — it is giving out access to one client's servers without giving out everything else.",
       "labels": {
         "more": "Read more",
         "related": "Related pages",

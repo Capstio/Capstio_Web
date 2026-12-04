@@ -3,10 +3,10 @@
     "agency": {
       "meta": {
         "title": "Quyền SSH cho agency: chia khoá, không chia ~/.ssh",
-        "description": "Một team SSH client cho agency: chia sẻ khoá SSH mà không đưa cả ~/.ssh, nhóm host theo từng khách hàng, giữ audit log ai đã đổi gì."
+        "description": "Một team SSH client cho agency: chia sẻ khoá SSH mà không phải đưa cả thư mục ~/.ssh, nhóm host theo từng khách hàng, giữ audit log ai đã đổi gì."
       },
       "title": "Bàn giao server mà không giao cả ~/.ssh",
-      "intro": "Khách gọi lúc 11 giờ đêm vì site của họ sập. Bạn cần vào được, mà người duy nhất giữ chiếc khoá đó đã nghỉ việc. Việc ở đây không phải chia một cái login — mà là đưa quyền vào server của một khách, mà không đưa luôn mọi thứ còn lại.",
+      "intro": "Khách gọi lúc 11 giờ đêm vì site của họ sập, và người duy nhất giữ chiếc khoá đó đã nghỉ việc. Bạn cần vào được, nhưng việc ở đây không phải chia một cái login — mà là đưa quyền vào server của một khách mà không đưa luôn mọi thứ còn lại.",
       "labels": {
         "more": "Đọc tiếp",
         "related": "Trang liên quan",
