@@ -334,6 +334,133 @@
         ]
       },
       "related": ["apps", "recipes"]
+    },
+    "sshClient": {
+      "meta": {
+        "title": "SSH client for Mac: 12 hosts, one window",
+        "description": "A native macOS SSH client for many VPSs: import hosts from ~/.ssh/config, reuse keys, keep tunnels as switches. An alternative to a Terminal window."
+      },
+      "title": "An SSH client for the Mac you just set up",
+      "intro": "You open Terminal on a new Mac and the host list is gone. Twelve servers, three keys, two tunnels, no memory of which port belongs to which. The old laptop knew all of it, and the new one knows nothing.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not out yet",
+          "body": "This page describes the SSH client as designed. There is no build to install today; the release notes page says when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "new-mac",
+          "title": "What the rebuild actually costs",
+          "intro": "A machine in daily use for two years accumulates three things nobody wrote down. Each is small on its own, and slow to rebuild by hand.",
+          "points": [
+            {
+              "title": "The host list",
+              "body": "Twelve entries in ~/.ssh/config: the alias, the port, the user, the key each host wants. Rebuilding it means remembering all four for every server."
+            },
+            {
+              "title": "The keys and the tunnels",
+              "body": "Three private keys, and two forwards you rebuilt every morning with -L flags. Both live outside the repository, so no clone brings them back."
+            }
+          ]
+        },
+        {
+          "id": "bare-terminal",
+          "title": "What a bare Terminal window leaves to you",
+          "intro": "A terminal window is an excellent tool with no memory of your servers. Every fact about them lives in a file you hand-edit or in your head.",
+          "points": [
+            {
+              "title": "One file, edited by hand",
+              "body": "~/.ssh/config is plain text with no list, no search, and no way to see which host a port belongs to. A typo shows up as a connection that times out."
+            },
+            {
+              "title": "A tunnel is a flag you reconstruct",
+              "body": "ssh -L 5432:localhost:5432 is one line of work and one line to mistype. Nothing records which forward belongs to which project, so you rebuild it from shell history."
+            },
+            {
+              "title": "A pasted command runs unread",
+              "body": "A terminal executes whatever reaches the prompt. Nothing in it compares the command with the server it is about to run on."
+            }
+          ]
+        },
+        {
+          "id": "terminal",
+          "title": "The mistake that happens with two tabs open",
+          "intro": "You keep staging in one tab and production in another. The runbook line is still on the clipboard from the staging run, and the cursor sits in the wrong window because both prompts look alike.",
+          "points": [
+            {
+              "title": "The paste is where it goes wrong",
+              "body": "A migration written for staging is valid on production, so nothing in the command itself stops it. The tab you are looking at is the only evidence of which server you are on."
+            },
+            {
+              "title": "What a warning adds",
+              "body": "Capstio names the host a pasted command is about to run on, before it runs. That check costs one glance, and it fires when you are tired enough to skip one."
+            }
+          ],
+          "note": "Tabs make this easier to reach and easier to get wrong. One tab per server is the habit; the warning covers the day the habit slips."
+        },
+        {
+          "id": "keys",
+          "title": "Do I have to add everything again?",
+          "intro": "Not from memory, but not by itself either. A new Mac has an empty Keychain and no ~/.ssh/config. Those files have to arrive from a backup, another machine or a password manager first.",
+          "points": [
+            {
+              "title": "What carries over",
+              "body": "Once the config file is in place, hosts import from ~/.ssh/config with their aliases and ports. Existing keys are reused rather than regenerated, so the key your servers already trust stays the same key."
+            },
+            {
+              "title": "Where the keys live",
+              "body": "The Keychain keeps both: the private keys and passwords you bring over. A new Ed25519 key joins them rather than replacing anything."
+            },
+            {
+              "title": "Three ways to hold a key",
+              "body": "Keys can live in the Secure Enclave, behind an SSH agent, or in 1Password, so one that never leaves the hardware keeps that property. Each is a place to keep a key, and the import above does not depend on which you pick."
+            }
+          ]
+        },
+        {
+          "id": "tunnels",
+          "title": "Tunnels stop being flags you memorise",
+          "intro": "A Local, Remote or SOCKS tunnel is a named thing you switch on, saved with the host it belongs to. The port numbers stay in the app instead of in your head.",
+          "points": [
+            {
+              "title": "Saved, not retyped",
+              "body": "The forward you rebuilt every morning is now saved with the host it belongs to. Switching it off closes the port; switching it on reopens the same one."
+            },
+            {
+              "title": "Bound to a host, not to a shell",
+              "body": "A tunnel belongs to the server it points at, so the list tells you which project the 5432 forward serves. That is the question shell history cannot answer."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Limits of the SSH client",
+        "intro": "This covers the daily work of reaching many servers: connect, open shells, forward ports, keep keys in one place. It is not a general-purpose terminal, and it needs an SSH server already running.",
+        "items": [
+          {
+            "title": "macOS 15 or later, Apple Silicon first",
+            "body": "There is no Windows, Linux, iOS or Android build. Version 0.1.0 has not shipped, so this page describes the client as designed, not a build you can install today."
+          },
+          {
+            "title": "Not a general-purpose terminal",
+            "body": "It is an SSH client for the servers you run, not a replacement for a local shell, a tmux session or a dotfiles setup. Work that never leaves the laptop stays in the terminal you already use."
+          },
+          {
+            "title": "Standard SSH, with nothing installed on the VPS",
+            "body": "The connection is standard SSH, so no agent goes on the server and no relay sits between it and your Mac. The parts that read Docker, PM2 or systemd rely on those already being there."
+          },
+          {
+            "title": "Support is uneven across distributions",
+            "body": "Ubuntu, Debian, Rocky and Alma get the full set. CentOS 7 is end of life, where only connection, terminal, Docker and Files are guaranteed, and Alpine runs OpenRC rather than systemd."
+          }
+        ]
+      },
+      "related": ["terminal", "tunnels", "sshSecurity"]
     }
   }
 }

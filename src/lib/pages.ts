@@ -26,7 +26,7 @@ export const sitePages: readonly SitePage[] = [
   { path: "/technology/docker-manager", kind: "page" },
   { path: "/technology/pm2-gui", kind: "page" },
   { path: "/technology/systemd-gui", kind: "page" },
-  { path: "/technology/ssh-client-for-mac", kind: "soon" },
+  { path: "/technology/ssh-client-for-mac", kind: "page" },
   { path: "/insights", kind: "soon" },
   { path: "/about", kind: "soon" },
   { path: "/brand", kind: "soon" },

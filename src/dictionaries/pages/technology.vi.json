@@ -334,6 +334,133 @@
         ]
       },
       "related": ["apps", "recipes"]
+    },
+    "sshClient": {
+      "meta": {
+        "title": "SSH client cho Mac: 12 host, một cửa sổ",
+        "description": "SSH client native cho macOS dành cho người quản nhiều VPS: nhập host từ ~/.ssh/config, dùng lại khoá, tunnel lưu thành công tắc. Thay cho cửa sổ Terminal."
+      },
+      "title": "Một SSH client cho chiếc Mac vừa cài lại",
+      "intro": "Bạn mở Terminal trên máy Mac mới và danh sách host đã biến mất. Mười hai server, ba khoá, hai tunnel, không còn nhớ cổng nào của server nào. Chiếc laptop cũ biết hết, cái mới không biết gì.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa ra mắt",
+          "body": "Trang này mô tả SSH client theo thiết kế. Hôm nay chưa có bản cài nào; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "new-mac",
+          "title": "Cái giá thật của lần dựng lại",
+          "intro": "Một chiếc máy dùng hằng ngày suốt hai năm tích lại ba thứ không ai ghi lại. Riêng từng thứ đều nhỏ, nhưng dựng lại bằng tay thì chậm.",
+          "points": [
+            {
+              "title": "Danh sách host",
+              "body": "Mười hai mục trong ~/.ssh/config: alias, cổng, user, và khoá mà mỗi host cần. Dựng lại nghĩa là nhớ đủ cả bốn thứ cho từng server."
+            },
+            {
+              "title": "Khoá và tunnel",
+              "body": "Ba khoá riêng, và hai forward sáng nào cũng dựng lại bằng cờ -L. Cả hai đều nằm ngoài repository, nên clone về cũng không lấy lại được."
+            }
+          ]
+        },
+        {
+          "id": "bare-terminal",
+          "title": "Cửa sổ Terminal trơn để lại gì cho bạn",
+          "intro": "Cửa sổ terminal là công cụ tốt, chỉ là nó không nhớ gì về server của bạn. Mọi thông tin về chúng nằm trong một file bạn tự sửa, hoặc trong đầu bạn.",
+          "points": [
+            {
+              "title": "Một file, sửa bằng tay",
+              "body": "~/.ssh/config là văn bản thuần: không danh sách, không tìm kiếm, không cách nào thấy cổng thuộc host nào. Gõ sai một ký tự thì kết quả là một kết nối treo rồi timeout."
+            },
+            {
+              "title": "Tunnel là một cờ phải dựng lại",
+              "body": "ssh -L 5432:localhost:5432 là một dòng việc và cũng là một dòng dễ gõ sai. Không có gì ghi forward nào thuộc project nào, nên bạn dựng lại từ lịch sử shell."
+            },
+            {
+              "title": "Lệnh dán vào chạy mà không ai đọc",
+              "body": "Terminal chạy đúng thứ đến được dấu nhắc. Không có gì trong đó đối chiếu lệnh với server mà nó sắp chạy trên đó."
+            }
+          ]
+        },
+        {
+          "id": "terminal",
+          "title": "Sai lầm xảy ra khi mở hai tab",
+          "intro": "Bạn để staging ở một tab và production ở tab kia. Dòng runbook vẫn còn trong clipboard từ lần chạy staging, và con trỏ nằm nhầm cửa sổ vì hai dấu nhắc trông giống nhau.",
+          "points": [
+            {
+              "title": "Chỗ sai nằm ở thao tác dán",
+              "body": "Một lệnh migration viết cho staging vẫn hợp lệ trên production, nên bản thân lệnh không có gì chặn nó. Tab bạn đang nhìn là bằng chứng duy nhất cho biết mình đang ở server nào."
+            },
+            {
+              "title": "Cảnh báo thêm được gì",
+              "body": "Capstio đọc tên host mà lệnh sắp chạy trên đó, trước khi lệnh chạy. Lần kiểm tra đó chỉ tốn một cái liếc, và nó bật đúng lúc bạn mệt tới mức bỏ qua."
+            }
+          ],
+          "note": "Tab giúp tới nhanh hơn và cũng giúp sai nhanh hơn. Mỗi server một tab là thói quen; cảnh báo lo cho ngày thói quen đó trượt."
+        },
+        {
+          "id": "keys",
+          "title": "Có phải thêm lại mọi thứ không?",
+          "intro": "Không phải nhớ lại từ đầu, nhưng cũng không tự động. Máy Mac mới có Keychain trống và chưa có ~/.ssh/config. Những file đó phải tới từ bản backup, từ máy khác hoặc từ trình quản lý mật khẩu trước.",
+          "points": [
+            {
+              "title": "Những gì đi theo",
+              "body": "Khi file config đã có, host được nhập từ ~/.ssh/config kèm alias và cổng. Khoá sẵn có được dùng lại chứ không tạo mới, nên khoá mà server đã tin vẫn là khoá đó."
+            },
+            {
+              "title": "Khoá nằm ở đâu",
+              "body": "Không bước nào trong lần chuyển máy bắt bạn tạo lại khoá. Khoá riêng và mật khẩu vẫn nằm trong Keychain của macOS, và một khoá Ed25519 tạo sau đó cũng vào đúng chỗ ấy."
+            },
+            {
+              "title": "Ba cách giữ khoá",
+              "body": "Khoá có thể nằm trong Secure Enclave, sau một SSH agent, hoặc trong 1Password. Nhờ vậy khoá không rời phần cứng vẫn giữ nguyên tính chất đó. Mỗi thứ là một nơi giữ khoá, và bước nhập ở trên không phụ thuộc vào việc bạn chọn nơi nào."
+            }
+          ]
+        },
+        {
+          "id": "tunnels",
+          "title": "Tunnel không còn là cờ phải học thuộc",
+          "intro": "Tunnel Local, Remote hay SOCKS là một thứ có tên, bật lên là chạy, lưu cùng host mà nó thuộc về. Số cổng nằm trong app thay vì trong đầu bạn.",
+          "points": [
+            {
+              "title": "Lưu lại, không gõ lại",
+              "body": "Forward sáng nào cũng dựng lại giờ được lưu cùng host mà nó thuộc về. Tắt thì cổng đóng; bật lại thì đúng cổng đó mở ra."
+            },
+            {
+              "title": "Gắn với host, không gắn với shell",
+              "body": "Tunnel thuộc về server mà nó trỏ tới, nên danh sách cho biết forward 5432 phục vụ project nào. Đó là câu hỏi mà lịch sử shell không trả lời được."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của SSH client",
+        "intro": "Trang này phủ phần việc hằng ngày của người quản nhiều VPS: kết nối, mở shell, forward cổng, giữ khoá ở một chỗ. Nó không phải terminal đa dụng, và nó cần một SSH server đang chạy sẵn.",
+        "items": [
+          {
+            "title": "macOS 15 trở lên, ưu tiên Apple Silicon",
+            "body": "Không có bản cho Windows, Linux, iOS hay Android. Bản 0.1.0 chưa ra mắt, nên trang này mô tả client theo thiết kế, không phải bản cài bạn tải hôm nay."
+          },
+          {
+            "title": "Không phải terminal đa dụng",
+            "body": "Đây là SSH client cho những server bạn tự chạy, không thay cho shell cục bộ, cho một phiên tmux hay cho bộ dotfiles. Việc không rời khỏi laptop thì vẫn ở terminal bạn đang dùng."
+          },
+          {
+            "title": "SSH chuẩn, không cài gì trên VPS",
+            "body": "Kết nối là SSH chuẩn, nên không có agent nào được cài lên server và không có relay nào nằm giữa nó với máy Mac. Những phần đọc Docker, PM2 hay systemd dựa vào việc các thứ đó đã có sẵn."
+          },
+          {
+            "title": "Hỗ trợ không đều giữa các distro",
+            "body": "Ubuntu, Debian, Rocky và Alma có đủ bộ tính năng. CentOS 7 đã hết vòng đời, ở đó chỉ kết nối, terminal, Docker và Files được bảo đảm, còn Alpine chạy OpenRC thay vì systemd."
+          }
+        ]
+      },
+      "related": ["terminal", "tunnels", "sshSecurity"]
     }
   }
 }
