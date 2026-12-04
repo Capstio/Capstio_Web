@@ -20,7 +20,7 @@ export const sitePages: readonly SitePage[] = [
   ...featureKeys.map((key): SitePage => ({ path: featureHref[key], kind: "page" })),
   { path: "/download", kind: "page" },
 
-  { path: "/solutions/agency", kind: "soon" },
+  { path: "/solutions/agency", kind: "page" },
   { path: "/solutions/indie-developer", kind: "soon" },
   { path: "/solutions/startup-ops", kind: "soon" },
   { path: "/technology/docker-manager", kind: "page" },
