@@ -91,6 +91,102 @@
         ]
       },
       "related": ["teams", "sshSecurity"]
+    },
+    "indie": {
+      "meta": {
+        "title": "VPS manager for Mac: 2-10 servers, one window",
+        "description": "A VPS manager for Mac: 2-10 personal servers in one window, the real shell command behind every button, and which app is down without digging."
+      },
+      "title": "Back to a side project after three months",
+      "intro": "You come back to a side project after three months and open a terminal. The window is full of hosts, and you cannot remember which is production, which port staging listens on, or which key belongs to which box.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "The build is still ahead",
+          "body": "This page describes how a side project would run. There is no 0.1.0 to install yet; the release notes will say when there is.",
+          "cta": "Read the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "first-run",
+          "title": "Two minutes",
+          "intro": "The first session is short because the hosts come in from ~/.ssh/config, aliases and ports included, with the keys you already have. You do not describe the same host twice before you can open it. What takes longer is remembering why each box is still running.",
+          "points": [
+            {
+              "title": "No roster to check",
+              "body": "There is no directory of servers and no colleague awake to ask. You check the window before you touch anything, because you are the reference now."
+            },
+            {
+              "title": "Only you know why it exists",
+              "body": "A personal server accumulates for a reason you did not write down. Three months later the reason is gone, and the hostname is all that is left. The hostname survives; the story behind it does not."
+            },
+            {
+              "title": "Start from the app list",
+              "body": "Open a host and the apps running on it are listed with their status. That is the shortest way back to whatever you were doing when you stopped."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "You do not have to remember it",
+          "intro": "When you forget the command, the window remembers it. Each action shows the shell line it will run, and a copy button puts that line on your clipboard. You can read it before you press, which matters when the host is production.",
+          "points": [
+            {
+              "title": "Use it outside the app",
+              "body": "Paste the command into a plain terminal, a script, or a host you never added. The app is not the only place it works."
+            },
+            {
+              "title": "The second time you do not need it",
+              "body": "Showing the command is how you learn it. After a few uses the button becomes a shortcut, not something you depend on. That is the difference between a shortcut and a lock-in."
+            },
+            {
+              "title": "No one to ask at 11pm",
+              "body": "There is no colleague on call and no runbook you wrote three months ago. The answer has to be in the window, next to the action."
+            }
+          ]
+        },
+        {
+          "id": "one-list",
+          "title": "Which one is down",
+          "intro": "Projects were started in different years, and the runner was whatever the tutorial used at the time. One runs Compose, another runs PM2, and a third is a bare systemd unit. The list does not care which one you picked.",
+          "points": [
+            {
+              "title": "The list is the roster",
+              "body": "Each app appears with its process, its status and its logs, whatever is running it. You look it up instead of remembering it."
+            },
+            {
+              "title": "A new box does not change the list",
+              "body": "The server you buy today may run something different from the two from 2022. The list reads the same, so you do not track which box works which way."
+            },
+            {
+              "title": "Faster than rebuilding the map",
+              "body": "After a long gap you do not want to reconstruct the whole setup in your head. Open the list, see the app, see the status, then decide."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Limits of a personal setup",
+        "intro": "These are the boundaries when Capstio runs on your Mac against your own servers. They are worth knowing before you rely on it for anything. None of them is a defect; they are the shape of running this on one Mac.",
+        "items": [
+          {
+            "title": "macOS 15, and no other platform",
+            "body": "Capstio is a native Mac app: macOS 15 or later, Apple Silicon first. Nothing is published for Windows, Linux, iOS or Android."
+          },
+          {
+            "title": "Standard SSH, nothing installed on the VPS",
+            "body": "Capstio connects over standard SSH and installs no agent on the VPS. Some features need Docker, PM2 or systemd already running on the host."
+          },
+          {
+            "title": "The alert only reaches you while the app is open",
+            "body": "There is no pager and no rotation, because you are the only person watching. If the Mac is asleep or Capstio is closed, an outage waits until you open it again."
+          }
+        ]
+      },
+      "related": ["apps", "ai"]
     }
   }
 }
