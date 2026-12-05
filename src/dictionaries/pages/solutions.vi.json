@@ -1,0 +1,96 @@
+{
+  "pages": {
+    "agency": {
+      "meta": {
+        "title": "Quyền SSH cho agency: chia khoá, không chia ~/.ssh",
+        "description": "Một team SSH client cho agency: chia sẻ khoá SSH mà không phải đưa cả thư mục ~/.ssh, nhóm host theo từng khách hàng, giữ audit log ai đã đổi gì."
+      },
+      "title": "Bàn giao server mà không giao cả ~/.ssh",
+      "intro": "Khách gọi lúc 11 giờ đêm vì site của họ sập, và người duy nhất giữ chiếc khoá đó đã nghỉ việc. Bạn cần vào được, nhưng việc ở đây không phải chia một cái login — mà là đưa quyền vào server của một khách mà không đưa luôn mọi thứ còn lại.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa ra mắt",
+          "body": "Trang này mô tả cách làm việc với khách hàng theo thiết kế. Hôm nay chưa có bản cài nào; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "clients",
+          "title": "Mười khách, mười bộ luật riêng",
+          "intro": "Mỗi khách đến với tài khoản riêng, chính sách khoá riêng, và đôi khi cả console của nhà cung cấp riêng. Đơn vị bạn làm việc thôi là cái máy, và trở thành khách hàng.",
+          "points": [
+            {
+              "title": "Luật mỗi khách một khác",
+              "body": "Một bên muốn dùng chung một user deploy. Bên khác nhất định đòi tài khoản có tên riêng và có kỳ vọng riêng về việc ai đăng nhập. Nhớ được bên nào là bên nào là thứ hỏng đầu tiên khi danh sách vượt qua vài server."
+            },
+            {
+              "title": "Khoá là của họ",
+              "body": "Server của khách tin một chiếc khoá, và chiếc khoá đó không phải của bạn để đưa lung tung. Xoay nó nghĩa là hỏi họ, thống nhất một khung giờ, rồi cập nhật mọi host từng nhận khoá cũ. Đó là thay đổi của họ, không phải một lần sửa file trên máy bạn."
+            },
+            {
+              "title": "Một máy Mac, mọi khách hàng",
+              "body": "Cách còn lại là một thư mục config cho mỗi khách, và thói quen chép đúng file vào chỗ trước mỗi cuộc gọi. Thói quen đó là thứ gãy vào đúng buổi tối bạn mệt và khách đang chờ."
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "title": "Nhóm theo khách, rồi quyết ai được vào",
+          "intro": "Host được nhóm theo khách hàng, và quyền được cấp theo nhóm. Bốn vai trò — Owner, Admin, Operator, Viewer — gọi tên việc một người được làm; trang Teams nói về vault phía sau. Phần thay đổi với một agency nằm ở dưới.",
+          "points": [
+            {
+              "title": "Quyền có ngày hết",
+              "body": "Một contractor làm migration cho một khách cần host của khách đó trong hai tuần. Một quyền có ngày kết thúc là thứ khiến việc thuê họ an toàn. Login dùng chung thì không bao giờ hết hạn, và chẳng ai nhớ gỡ nó sau khi xong việc."
+            },
+            {
+              "title": "Offboarding là danh sách, không phải trí nhớ",
+              "body": "Khi một người nghỉ, câu hỏi là họ từng vào được server của những khách nào. Thu hồi theo nhóm trả lời câu đó ở một chỗ, thay vì lục ~/.ssh/config của người khác và hy vọng đã tìm đủ."
+            },
+            {
+              "title": "Một chỗ có tên cho mỗi khách",
+              "body": "Một dev mới vào, cần hai trong mười khách. Thêm họ vào đúng hai nhóm đó là xong, và tám khách còn lại vẫn không hiện ra. Đó là khác biệt giữa onboarding trong một buổi chiều và onboarding bằng ảnh chụp màn hình."
+            }
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "Ai đã restart, và khi nào",
+          "intro": "Bản ghi trả lời một câu nhỏ hơn là câu trả lời trước toà. Khi đồng nghiệp hỏi đã đổi gì trên server của khách, bạn trả lời được mà không phải cắt ngang người đã làm. Nó ghi ai đã thao tác, trên host nào, và xuất được ra CSV.",
+          "points": [
+            {
+              "title": "Sổ làm việc, không phải giấy chứng nhận",
+              "body": "Hãy coi nó là sổ ghi việc nội bộ của đội bạn, ghi lại những gì đã làm qua app. Trang này không trình bày nó như bằng chứng khi khách tranh chấp, vì việc lưu bao lâu và ai được sửa thì chưa được nêu ở đây. Đừng trích nó như bằng chứng bạn chưa kiểm."
+            },
+            {
+              "title": "Đủ để bàn giao một khách",
+              "body": "Kết thúc hợp đồng, log là một trong những thứ bạn đưa ra cùng danh sách server. Nó nói đã chạm vào gì và khi nào, mà không lộ thông tin đăng nhập của ai, cũng không phải hỏi lại người vừa nghỉ."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của team vault",
+        "intro": "Trang này nói về vault và quyền mà nó chia sẻ trong một đội. Nó không giấu mọi thứ về workspace của bạn, nó không khôi phục dữ liệu thay bạn, và nó không phải dịch vụ giám sát. Cả ba điều đó nên biết trước khi hứa gì với khách.",
+        "items": [
+          {
+            "title": "Metadata vẫn lộ dù nội dung thì không",
+            "body": "Vault được mã hoá đầu cuối: server chỉ giữ ciphertext. Nhưng nó biết workspace có bao nhiêu host, ai đổi cái gì và khi nào. Nội dung vẫn không đọc được; hình dạng của workspace thì có."
+          },
+          {
+            "title": "Mất khoá là mất dữ liệu",
+            "body": "Có một recovery key do bạn giữ, và không ai khác khôi phục dữ liệu của đội thay bạn được. Mất hết thiết bị cùng chiếc khoá ấy thì vault vẫn không đọc được. Đó là ý nghĩa thực tế của zero-knowledge, và cũng là lý do khoá nên nằm cùng chỗ với những khoá bạn không thể mất."
+          },
+          {
+            "title": "Cảnh báo chỉ khi app đang mở",
+            "body": "Cảnh báo đến khi Capstio đang chạy trên máy Mac của bạn. Không có giám sát cả ngày lẫn đêm, và không có cảnh báo nào tới khi máy ngủ. Đừng nói với khách rằng bạn sẽ biết lúc 3 giờ sáng nếu site sập."
+          }
+        ]
+      },
+      "related": ["teams", "sshSecurity"]
+    }
+  }
+}

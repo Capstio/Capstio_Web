@@ -1,0 +1,96 @@
+{
+  "pages": {
+    "agency": {
+      "meta": {
+        "title": "SSH access for agencies: share keys, not ~/.ssh",
+        "description": "A team SSH client for agencies: share SSH keys without handing over ~/.ssh, group hosts by client, and keep an ssh audit log of who changed what."
+      },
+      "title": "Hand a server over without handing over your ~/.ssh",
+      "intro": "A client calls at 11pm because their site is down, and the only person who held the key has left the company. The work is not sharing a login — it is giving out access to one client's servers without giving out everything else.",
+      "labels": {
+        "more": "Read more",
+        "related": "Related pages",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not out yet",
+          "body": "This page describes the agency setup as designed. There is no build to install today; the release notes page says when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "clients",
+          "title": "Ten clients, ten sets of rules",
+          "intro": "Each client arrives with their own accounts, their own key policy and sometimes their own provider console. The unit you work in stops being the machine and becomes the client.",
+          "points": [
+            {
+              "title": "The rules differ per client",
+              "body": "One wants a shared deploy user. Another insists on named accounts and their own expectations about who logs in. Remembering which client is which is the first thing that breaks once the list grows past a handful of servers."
+            },
+            {
+              "title": "The key belongs to them",
+              "body": "A client's servers trust a key, and that key is not yours to pass around. Rotating it means asking them, agreeing a window, then updating every host that accepted the old one. It is their change to approve, not a file edit on your Mac."
+            },
+            {
+              "title": "One Mac, every client",
+              "body": "The alternative is a folder of config files per client and the habit of copying the right one into place before a call. That habit is what fails on the evening you are tired and the client is already waiting."
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "title": "Group by client, then decide who gets in",
+          "intro": "Hosts are grouped by client, and access is granted per group. The four roles — Owner, Admin, Operator, Viewer — name what someone can do; the Teams page covers the vault behind them. What changes for an agency is the part below.",
+          "points": [
+            {
+              "title": "Access that expires",
+              "body": "A contractor doing one client's migration needs that client's hosts for two weeks. A grant with an end date is what makes hiring them safe. A shared login never expires, and nobody remembers to remove it once the work is done."
+            },
+            {
+              "title": "Offboarding is a list, not a memory",
+              "body": "When someone leaves, the question is which clients they could reach. Revoking per group answers it in one place, instead of searching other people's ~/.ssh/config files and hoping you found them all."
+            },
+            {
+              "title": "A named place per client",
+              "body": "A new developer joins and needs two of the ten clients. Adding them to those two groups is the whole setup, and the other eight stay invisible. That is the difference between onboarding in an afternoon and onboarding by screenshot."
+            }
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "Who restarted it, and when",
+          "intro": "The record answers a smaller question than a courtroom does. When a colleague asks what changed on a client's server, you can answer without interrupting the person who did it. It notes who acted, on which host, and exports to CSV.",
+          "points": [
+            {
+              "title": "A working record, not a certificate",
+              "body": "Treat it as the account your own team keeps of work done through the app. It is not presented here as proof in a client dispute, because retention and edit rights are not established. Do not quote it as evidence you have not tested."
+            },
+            {
+              "title": "Enough to hand a client over",
+              "body": "At the end of an engagement, the log is one of the things you can show alongside the servers. It says what was touched and when, without exposing anyone's credentials or asking a departing colleague to remember."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Limits of the team vault",
+        "intro": "This covers the vault and the access it shares across a team. It does not hide everything about your workspace, it cannot recover data on your behalf, and it is not a monitoring service. Each of those is worth knowing before you promise a client anything.",
+        "items": [
+          {
+            "title": "Metadata is visible even though content is not",
+            "body": "The vault is end-to-end encrypted: the server stores only ciphertext. It does know how many hosts a workspace has, and who changed what and when. Content stays unreadable; the shape of the workspace does not."
+          },
+          {
+            "title": "No key, no data",
+            "body": "There is a recovery key you hold, and nobody else can restore the team's data for you. Lose the devices and that key, and the vault stays unreadable. That is what zero-knowledge means in practice, and why the key belongs wherever you keep the ones you cannot afford to lose."
+          },
+          {
+            "title": "Alerts only while the app is open",
+            "body": "Alerts arrive while Capstio is running on your Mac. There is no all-hours monitoring, and no alert reaches you when the machine is asleep. Do not tell a client you will hear about an outage at 3am."
+          }
+        ]
+      },
+      "related": ["teams", "sshSecurity"]
+    }
+  }
+}
