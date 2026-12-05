@@ -91,6 +91,102 @@
         ]
       },
       "related": ["teams", "sshSecurity"]
+    },
+    "indie": {
+      "meta": {
+        "title": "Quản lý VPS trên Mac: 2-10 server, một cửa sổ",
+        "description": "Một VPS manager cho Mac: giữ 2-10 server cá nhân trong một cửa sổ, xem lệnh shell thật sau mỗi nút bấm, và biết app nào đang chết mà không phải đào bới."
+      },
+      "title": "Quay lại dự án phụ sau ba tháng",
+      "intro": "Bạn quay lại một dự án phụ sau ba tháng và mở terminal. Cửa sổ đầy host, và bạn không còn nhớ host nào là production, cổng nào là staging, hay khoá nào thuộc về máy nào.",
+      "labels": {
+        "more": "Đọc tiếp",
+        "related": "Trang liên quan",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "Bản build còn ở phía trước",
+          "body": "Trang này mô tả cách một dự án phụ sẽ vận hành. Chưa có 0.1.0 để cài; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Xem ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "first-run",
+          "title": "Hai phút",
+          "intro": "Buổi đầu ngắn vì host được nhập từ ~/.ssh/config, kèm alias và cổng, cùng những khoá bạn đã có. Bạn không phải mô tả lại cùng một host trước khi mở nó. Phần lâu hơn là nhớ vì sao từng máy vẫn còn chạy.",
+          "points": [
+            {
+              "title": "Không có danh sách để tra",
+              "body": "Không có thư mục server và cũng không có đồng nghiệp nào thức để hỏi. Bạn nhìn vào cửa sổ trước khi chạm vào bất cứ thứ gì, vì giờ bạn chính là người nắm thông tin."
+            },
+            {
+              "title": "Chỉ bạn biết vì sao nó tồn tại",
+              "body": "Một server cá nhân lớn dần vì một lý do bạn không ghi lại. Ba tháng sau, lý do đó biến mất, chỉ còn lại cái hostname. Hostname ở lại; câu chuyện phía sau thì không."
+            },
+            {
+              "title": "Bắt đầu từ danh sách app",
+              "body": "Mở một host và các app đang chạy trên đó hiện ra cùng trạng thái. Đó là đường ngắn nhất quay lại việc bạn đang làm dở."
+            }
+          ]
+        },
+        {
+          "id": "commands",
+          "title": "Không phải nhớ lệnh",
+          "intro": "Khi bạn quên lệnh, cửa sổ vẫn nhớ. Mỗi thao tác hiện dòng shell mà nó sẽ chạy, và nút copy đưa dòng đó vào clipboard. Bạn đọc được trước khi bấm, điều đáng giá khi host là production.",
+          "points": [
+            {
+              "title": "Dùng được ngoài app",
+              "body": "Dán lệnh vào terminal thường, vào script, hoặc vào một host bạn chưa từng thêm. App không phải nơi duy nhất lệnh đó chạy được."
+            },
+            {
+              "title": "Lần sau bạn không cần nút nữa",
+              "body": "Hiện lệnh ra là để bạn học nó. Sau vài lần, nút bấm thành lối tắt chứ không còn là thứ bạn phụ thuộc. Đó là khác biệt giữa một lối tắt và một chỗ bị khoá chân."
+            },
+            {
+              "title": "11 giờ đêm không có ai để hỏi",
+              "body": "Không có đồng nghiệp trực và không có runbook bạn viết từ ba tháng trước. Câu trả lời phải nằm ngay trong cửa sổ, cạnh thao tác."
+            }
+          ]
+        },
+        {
+          "id": "one-list",
+          "title": "Cái nào đang chết",
+          "intro": "Các dự án mở ra ở những năm khác nhau, và runner là thứ tutorial hồi đó dùng. Một cái chạy Compose, một cái chạy PM2, cái thứ ba là systemd unit trần. Danh sách không quan tâm bạn đã chọn cái nào.",
+          "points": [
+            {
+              "title": "Danh sách là bảng tên",
+              "body": "Mỗi app hiện cùng process, trạng thái và log của nó, bất kể thứ gì đang chạy nó. Bạn tra thay vì nhớ."
+            },
+            {
+              "title": "Máy mới không đổi cách đọc",
+              "body": "Máy mới lắp hôm nay có thể chạy thứ khác hai máy từ 2022. Danh sách vẫn đọc như nhau, nên bạn không phải nhớ máy nào theo kiểu nào."
+            },
+            {
+              "title": "Nhanh hơn dựng lại sơ đồ",
+              "body": "Sau một quãng dài, bạn không muốn dựng lại toàn bộ setup trong đầu. Mở danh sách, thấy app, thấy trạng thái, rồi quyết định."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Giới hạn của một setup cá nhân",
+        "intro": "Đây là ranh giới khi bạn chạy Capstio trên Mac của mình, trỏ vào server của mình. Nên biết trước khi dựa vào nó cho việc gì đó. Không cái nào là lỗi; đó là hình dạng của việc chạy mọi thứ trên một chiếc Mac.",
+        "items": [
+          {
+            "title": "macOS 15, và chỉ Mac",
+            "body": "Capstio là app Mac, cần macOS 15 trở lên và ưu tiên Apple Silicon. Ngoài Mac không có bản nào: Windows, Linux, iOS và Android đều không được phát hành."
+          },
+          {
+            "title": "Chỉ SSH chuẩn, không cài gì lên VPS",
+            "body": "Capstio kết nối qua SSH chuẩn và không cài agent nào lên VPS. Một số tính năng cần Docker, PM2 hoặc systemd đã chạy trên host."
+          },
+          {
+            "title": "Chỉ biết khi app còn mở",
+            "body": "Không có pager, không có ca trực, vì chỉ mình bạn theo dõi. Nếu Mac ngủ hoặc Capstio đã đóng, sự cố nằm đó chờ tới khi bạn mở lại."
+          }
+        ]
+      },
+      "related": ["apps", "ai"]
     }
   }
 }
