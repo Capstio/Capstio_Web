@@ -5,6 +5,7 @@ import { PageSection } from "@/components/page/page-section";
 import { PageShell } from "@/components/page/page-shell";
 import { getDictionary, getPageCopy } from "@/lib/dictionaries";
 import { hasLocale } from "@/lib/i18n";
+import { fillPricing } from "@/lib/pricing";
 import { faqPageJsonLd, jsonLd, pageMetadata } from "@/lib/seo";
 import { faqHref } from "@/lib/site-nav";
 
@@ -27,7 +28,15 @@ export default async function FaqPage({ params }: PageProps<"/[lang]/faq">) {
   const groups = [
     { id: "common", title: copy.common.title, items: home.faq.items },
     ...copy.groups,
-  ];
+  ].map((group) => ({
+    ...group,
+    // The home answers are filled by the Faq component, but these group answers
+    // carry placeholders; filling twice is idempotent.
+    items: group.items.map((item) => ({
+      question: fillPricing(item.question),
+      answer: fillPricing(item.answer),
+    })),
+  }));
 
   return (
     <PageShell

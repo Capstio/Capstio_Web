@@ -119,9 +119,9 @@
       "tabsLabel": "Try the app",
       "tabs": { "apps": "Apps", "config": "Safe config", "fleet": "Fleet" },
       "announcement": {
-        "label": "Pricing is out: ${price} a year, with a {days}-day free trial",
+        "label": "New: a Free plan with no account and no time limit",
         "command": "capstio pricing",
-        "output": "${price}/yr · {days}-day trial"
+        "output": "free · pro {pro} USD once · team {team} USD/mo"
       },
       "videoAlt": "Capstio on a Mac: the Docker Compose, PM2 and systemd apps of a server in one list"
     },
@@ -396,21 +396,31 @@
     },
     "pricing": {
       "overline": "Pricing",
-      "title": "Simple pricing. Free for 14 days.",
-      "subtitle": "Every plan starts with a 14-day free trial with every feature unlocked. Prices in USD.",
-      "cta": "Try free for 14 days",
+      "title": "Free to start. {pro} USD to own Pro.",
+      "subtitle": "Free runs one server with no account and no time limit. Pro is a one-time {pro} USD. Team is {team} USD per person per month, or {teamYearly} USD per year. Prices in USD.",
       "plans": {
-        "personal": {
-          "name": "Personal",
-          "period": "per year",
-          "description": "One year of use for one person, on their own Mac.",
-          "features": ["Unlimited hosts", "Apps, Docker, terminal and SFTP", "Safe config editing with backups", "24 recipes, alerts and AI", "Commercial use"]
+        "free": {
+          "name": "Free",
+          "period": "forever",
+          "description": "One active server, no account, no time limit.",
+          "cta": "Download for Mac",
+          "features": ["Terminal, SFTP, fleet view and monitoring", "Apps: view, logs, restart", "Safe config editing with backup, diff and restore", "The equivalent shell command on every button", "Built-in safe recipes and the new-VPS hardening wizard", "Read-only database viewer", "Commercial use"]
+        },
+        "pro": {
+          "name": "Pro",
+          "period": "paid once",
+          "description": "Everything in Free, for every server you run. Paid once, activated by email.",
+          "cta": "Download for Mac",
+          "features": ["Unlimited servers", "Custom, multi-host and scheduled recipes; Git sync", "Database writes and deploy from templates", "Image updates with rollback", "VPS user management, session recording, network tests", "AI with your own key, alerts while the app is open", "Scheduled backups to your own S3-compatible storage", "Menu bar"]
         },
         "team": {
           "name": "Team",
           "period": "per person / month",
-          "description": "For teams that share servers, keys and recipes.",
-          "features": ["Everything in Personal", "End-to-end encrypted team vault", "Roles: Owner, Admin, Operator, Viewer", "Shared audit log, exportable to CSV", "Slack and webhook alerts", "Recipes shared over Git"]
+          "yearlyPeriod": "per person / year",
+          "priceSeparator": "or",
+          "comingSoon": "Coming soon",
+          "description": "Everything in Pro for every member, plus the shared vault.",
+          "features": ["End-to-end encrypted team vault", "Roles: Owner, Admin, Operator, Viewer", "Shared audit log, exportable to CSV", "Slack and webhook alerts", "Recipes shared over Git"]
         }
       }
     },
@@ -428,7 +438,7 @@
         },
         {
           "question": "Do I need an account?",
-          "answer": "No. Every local feature works without one. An account is only needed for team features and sync, and you sign in with Google or a code sent by email."
+          "answer": "No account is needed for local features. An account is needed for the Pro trial, for Pro activation, and for team features and sync; you sign in with Google or a code sent by email."
         },
         {
           "question": "Which Linux distributions are supported?",

@@ -1,43 +1,66 @@
 {
   "meta": {
     "title": "Pricing",
-    "description": "Capstio pricing: Personal at ${personal} a year, Team at ${team} per person per month. Every plan starts with a {days}-day free trial with every feature unlocked."
+    "description": "Capstio pricing: Free at {free} USD with one active server; Pro at {pro} USD paid once; Team at {team} USD per person per month or {teamYearly} USD per year. The {days}-day Pro trial starts on your first Pro action."
   },
   "title": "Capstio pricing",
-  "intro": "Two plans, priced in US dollars: Personal at ${personal} a year and Team at ${team} per person per month. Both start with a {days}-day free trial with every feature unlocked.",
-  "includes": {
-    "title": "What every plan includes",
-    "intro": "Everything in Personal is part of Team too. Team adds what a group needs to work together: the end-to-end encrypted vault, roles, a shared audit log and shared recipes.",
-    "trial": "A {days}-day free trial with every feature unlocked",
-    "allFeatures": "See all features"
+  "intro": "Three plans in US dollars. Free costs {free} USD and needs no account. Pro is {pro} USD paid once and includes {updatesYears} year{updatesYearsSuffix} of updates. Team is {team} USD per person per month, or {teamYearly} USD per person per year, and is not on sale yet.",
+  "comparison": {
+    "title": "Free, Pro and Team side by side",
+    "intro": "What each plan includes. Team is not on sale yet.",
+    "allFeatures": "See all features",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "columns": { "feature": "Feature", "free": "Free", "pro": "Pro", "team": "Team" },
+    "rows": [
+      { "label": "Price", "free": "{free} USD, forever", "pro": "{pro} USD once", "team": "{team} USD per person / month or {teamYearly} USD per person / year" },
+      { "label": "Servers", "free": "{activeServers} active; other saved hosts are locked", "pro": "Unlimited", "team": "Unlimited" },
+      { "label": "Account", "free": "Not needed", "pro": "Needed for activation", "team": "Needed" },
+      { "label": "Terminal, SFTP, fleet view and monitoring", "free": true, "pro": true, "team": true },
+      { "label": "Apps: view, logs, restart", "free": true, "pro": true, "team": true },
+      { "label": "Safe config editing with backup, diff and restore", "free": true, "pro": true, "team": true },
+      { "label": "Shell command on every button, safe recipes, VPS hardening wizard", "free": true, "pro": true, "team": true },
+      { "label": "Read-only database viewer", "free": true, "pro": true, "team": true },
+      { "label": "Database writes", "free": false, "pro": true, "team": true },
+      { "label": "Custom, multi-host and scheduled recipes; Git sync", "free": false, "pro": true, "team": true },
+      { "label": "Deploy from templates, image updates with rollback", "free": false, "pro": true, "team": true },
+      { "label": "VPS user management, session recording, network tests", "free": false, "pro": true, "team": true },
+      { "label": "AI with your own key, alerts while the app is open", "free": false, "pro": true, "team": true },
+      { "label": "Scheduled backups to your own S3-compatible storage, menu bar", "free": false, "pro": true, "team": true },
+      { "label": "Team vault, roles, shared audit log, Slack and webhook alerts, shared Git recipes", "free": false, "pro": false, "team": true },
+      { "label": "Commercial use", "free": true, "pro": true, "team": true },
+      { "label": "Trial", "free": "None needed", "pro": "{days}-day trial, once per email", "team": "Not on sale yet" }
+    ]
+  },
+  "trial": {
+    "title": "The {days}-day Pro trial",
+    "items": [
+      "It starts on your first Pro action — adding a server beyond the Free plan's one, or opening a Pro feature — not when you install the app. Switching the active server on Free does not start it.",
+      "No card, once per email, and it needs a Capstio account (Google or an email code).",
+      "When it ends, Capstio goes back to Free. No data is deleted or lost, but as on any Free plan one server stays active and the other saved hosts are locked until you buy Pro."
+    ]
+  },
+  "renewal": {
+    "title": "Updates after {updatesYears} year{updatesYearsSuffix}",
+    "body": "{renewal} USD a year, optional. Another year of updates for Pro. Without renewal the app keeps working with the version you have."
+  },
+  "founding": {
+    "badge": "Founding offer",
+    "note": "{founding} USD instead of {proBase} USD, with {foundingUpdatesYears} years of updates",
+    "regularPrice": "Regular price",
+    "title": "Founding offer",
+    "body": "{founding} USD for Pro instead of {proBase} USD, with {foundingUpdatesYears} years of updates, for the first {foundingBuyers} buyers or the first {foundingMonths} months after launch."
   },
   "questions": {
     "title": "Pricing questions",
     "items": [
-      {
-        "question": "How long is the free trial?",
-        "answer": "{days} days, with every feature unlocked. Both Personal and Team start with it."
-      },
-      {
-        "question": "What happens when the trial ends?",
-        "answer": "To keep using Capstio, pick a plan: Personal at ${personal} a year, or Team at ${team} per person per month."
-      },
-      {
-        "question": "Can I use Capstio for commercial work?",
-        "answer": "Yes. Commercial use is part of the Personal plan, and Team includes everything in Personal."
-      },
-      {
-        "question": "Should I pick Personal or Team?",
-        "answer": "Personal is one year of use for one person on their own Mac. Team is for groups that share servers, SSH keys and recipes: it adds the end-to-end encrypted team vault, the Owner, Admin, Operator and Viewer roles, a shared audit log you can export to CSV, Slack and webhook alerts, and recipes shared over Git."
-      },
-      {
-        "question": "Is there a limit on hosts?",
-        "answer": "No. Every plan includes unlimited hosts."
-      },
-      {
-        "question": "How does Team pricing work?",
-        "answer": "${team} for each person on the team, per month. Prices are in US dollars."
-      }
+      { "question": "Is there a free plan?", "answer": "Yes. Free costs nothing, needs no account and has no time limit. It runs one active server; other saved hosts stay in the list but are locked, and you can switch the active server once every {switchDays} days. Commercial use is allowed." },
+      { "question": "How long is the Pro trial?", "answer": "{days} days, once per email, no card. It starts on your first Pro action — adding a server beyond the Free plan's one, or opening a Pro feature — not when you install the app, and it needs a Capstio account." },
+      { "question": "What happens when the trial ends?", "answer": "Capstio goes back to Free. No data is deleted or lost, but as on any Free plan one server stays active and the other saved hosts are locked, and Pro features stop working until you buy Pro." },
+      { "question": "How much does Pro cost?", "answer": "{pro} USD, paid once, activated by email, for up to {macs} Macs, with {updatesYears} year{updatesYearsSuffix} of updates. Another year of updates is {renewal} USD and optional; without it the app keeps working with the version you have." },
+      { "question": "How does Team pricing work?", "answer": "{team} USD per person per month, or {teamYearly} USD per person per year. Team is not on sale yet." },
+      { "question": "Is there a limit on servers?", "answer": "Free runs one active server at a time. Pro and Team have no limit." },
+      { "question": "Can I use Capstio for commercial work?", "answer": "Yes. Commercial use is allowed on Free, Pro and Team." }
     ]
   }
 }

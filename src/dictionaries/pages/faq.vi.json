@@ -8,6 +8,16 @@
   "common": { "title": "Câu hỏi phổ biến" },
   "groups": [
     {
+      "id": "pricing",
+      "title": "Giá và các gói",
+      "items": [
+        { "question": "Có gói miễn phí không?", "answer": "Có. Gói Miễn phí không mất phí, không cần tài khoản và không giới hạn thời gian. Gói chạy một server hoạt động; các host đã lưu khác vẫn nằm trong danh sách nhưng bị khoá, và bạn đổi server hoạt động tối đa một lần mỗi {switchDays} ngày. Được dùng cho mục đích thương mại." },
+        { "question": "Dùng thử Pro bao lâu?", "answer": "{days} ngày, mỗi email một lần, không cần thẻ. Bắt đầu từ thao tác Pro đầu tiên — thêm một server ngoài gói Miễn phí, hoặc mở một tính năng của Pro — không phải khi cài app, và cần tài khoản Capstio." },
+        { "question": "Hết thời gian dùng thử thì sao?", "answer": "Capstio quay về gói Miễn phí. Không xoá hay mất dữ liệu, nhưng như mọi gói Miễn phí, một server vẫn hoạt động và các host đã lưu khác bị khoá; các tính năng Pro ngừng hoạt động cho tới khi bạn mua Pro." },
+        { "question": "Gói Pro và Nhóm giá bao nhiêu?", "answer": "Pro {pro} USD trả một lần, kích hoạt qua email, dùng được trên tối đa {macs} máy Mac, kèm {updatesYears} năm cập nhật. Nhóm {team} USD mỗi người mỗi tháng, hoặc {teamYearly} USD mỗi người mỗi năm, và chưa mở bán. Thêm một năm cập nhật cho Pro giá {renewal} USD, không bắt buộc." }
+      ]
+    },
+    {
       "id": "mac",
       "title": "Máy Mac và cài đặt",
       "items": [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container, Section } from "@/components/ui";
 import type { Dictionary } from "@/lib/dictionaries";
 import { localizePath, type Locale } from "@/lib/i18n";
+import { fillPricing } from "@/lib/pricing";
 import { faqPageJsonLd, jsonLd } from "@/lib/seo";
 import { LegMark } from "./leg-mark";
 import { withArrow } from "./with-arrow";
@@ -74,6 +75,12 @@ export function Faq({
   dict: FaqDict;
   allLabel: string;
 }) {
+  // Prices appear in these answers, so fill them here: the list below and the
+  // JSON-LD below must carry the same filled text as the page copy.
+  const items = dict.items.map((item) => ({
+    question: fillPricing(item.question),
+    answer: fillPricing(item.answer),
+  }));
   return (
     <Section id="faq" surface="light" aria-labelledby={headingId} spacing="py-10 lg:py-16">
       <Container>
@@ -87,7 +94,7 @@ export function Faq({
 
           <div data-reveal>
             <FaqList
-              items={dict.items}
+              items={items}
               name={groupName}
               openFirst
               className="mx-auto w-full max-w-200 border-faq-line"
@@ -104,7 +111,7 @@ export function Faq({
       </Container>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(faqPageJsonLd(dict.items)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(faqPageJsonLd(items)) }}
       />
     </Section>
   );
