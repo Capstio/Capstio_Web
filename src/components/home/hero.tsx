@@ -5,8 +5,8 @@ import { Container, DownloadButton, Section } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import type { PlaygroundDict } from "@/components/playground/app-playground";
 import type { Dictionary } from "@/lib/dictionaries";
-import { fill, localizePath, type Locale } from "@/lib/i18n";
-import { plans, trialDays } from "@/lib/pricing";
+import { localizePath, type Locale } from "@/lib/i18n";
+import { fillPricing } from "@/lib/pricing";
 import { downloadHref } from "@/lib/site-nav";
 import { HeroFilm } from "./hero-film";
 import { HeroPlayground } from "./hero-playground";
@@ -27,9 +27,6 @@ function words(text: string) {
 }
 
 const headingId = "hero-heading";
-
-// Values for the announcement copy, from the one place prices are set.
-const announcementValues = { price: plans.personal.price, days: trialDays };
 
 // Home hero (Figma "Hero / Desktop" and "Hero / Mobile"): announcement,
 // headline, subtitle, the download button beside the "Watch the film" button
@@ -75,7 +72,7 @@ export function Hero({
               plain sentence. */}
           <Link
             href={localizePath(lang, "/pricing")}
-            aria-label={fill(dict.announcement.label, announcementValues)}
+            aria-label={fillPricing(dict.announcement.label)}
             className="pill-shimmer group -mb-2 inline-flex max-w-full rounded-full p-px md:-mb-4 lg:-mb-2"
           >
             <span
@@ -87,7 +84,7 @@ export function Hero({
               <span data-pill-command>{dict.announcement.command}</span>
               <span data-pill-output className="inline-flex items-center gap-2 text-strong">
                 <span className="text-muted">→</span>
-                {fill(dict.announcement.output, announcementValues)}
+                {fillPricing(dict.announcement.output)}
                 <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
               </span>
             </span>
