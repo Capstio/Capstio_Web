@@ -187,6 +187,118 @@
         ]
       },
       "related": ["apps", "ai"]
+    },
+    "startupOps": {
+      "meta": {
+        "title": "App quản lý server trên Mac: staging và production",
+        "description": "App quản lý server trên Mac cho đội có 5-30 server chia staging và production: sửa config có bản backup trên server, gõ lại tên host trước lệnh nguy hiểm, cả fleet trong một lưới."
+      },
+      "title": "Sửa production lúc nửa đêm",
+      "intro": "Nửa đêm, bạn sửa đúng một dòng trong nginx.conf trên production. Bấm lưu xong mới thấy cuối dòng thiếu dấu chấm phẩy.",
+      "labels": {
+        "more": "Xem thêm",
+        "related": "Đọc tiếp",
+        "note": "Ghi chú",
+        "soon": {
+          "title": "0.1.0 chưa phát hành",
+          "body": "Trang này mô tả cách một đội vận hành staging và production bằng Capstio. Hôm nay chưa có bản nào để cài; trang ghi chú phát hành sẽ báo khi có.",
+          "cta": "Mở ghi chú phát hành"
+        }
+      },
+      "sections": [
+        {
+          "id": "midnight",
+          "title": "Vì sao cần thêm một bước lúc 2 giờ sáng",
+          "intro": "Có 5 đến 30 server thường nghĩa là staging và production nằm cạnh nhau. Hiếm khi lỗi vì không biết lệnh. Lỗi vì đã khuya, và vì cái tab trông y như staging.",
+          "points": [
+            {
+              "title": "Cố ý tạo ma sát",
+              "body": "Thao tác nguy hiểm nên có ma sát. Không phải để làm bạn chậm lại. Mà để lúc 2 giờ sáng vẫn còn một bước cho bạn dừng tay."
+            },
+            {
+              "title": "Chỉ đặt ở chỗ đáng đặt",
+              "body": "Hộp xác nhận hiện ở mọi cú bấm thì sẽ bị bấm qua mà không ai đọc. Ma sát chỉ nên nằm ở vài thao tác có thể làm sập production."
+            }
+          ]
+        },
+        {
+          "id": "config",
+          "title": "Chuyện gì xảy ra giữa lúc gõ và lúc restart",
+          "intro": "Lỗi cú pháp được báo ngay khi bạn gõ, kèm số dòng, trước cả lúc bấm lưu. Nếu vẫn có gì lọt qua, chính lần lưu đó đã để lại đường lui.",
+          "points": [
+            {
+              "title": "Sao lưu trước khi ghi",
+              "body": "Trước khi ghi, Capstio chép file sang file.bak-YYYYMMDD-HHMM ngay trên server. Mốc giờ trong tên cho bạn biết mỗi bản backup có trước lần sửa nào."
+            },
+            {
+              "title": "Kiểm tra sau khi ghi",
+              "body": "Ghi xong, với Nginx nó chạy nginx -t, với file Compose nó chạy docker compose config. nginx.conf hỏng sẽ trả về test failed trước khi bạn restart bất cứ thứ gì."
+            },
+            {
+              "title": "Quay lại bằng một cú bấm",
+              "body": "Bản diff cho thấy chính xác đã đổi gì so với phiên bản trước. Các bản backup được liệt kê, khôi phục chỉ cần một cú bấm, rồi Capstio gợi ý restart app."
+            },
+            {
+              "title": "File của root vẫn là của root",
+              "body": "nginx.conf thường thuộc về root. Capstio mở nó qua sudo và không đổi chủ sở hữu của file."
+            }
+          ]
+        },
+        {
+          "id": "risk",
+          "title": "Lệnh nào phải hỏi trước khi chạy",
+          "intro": "Mỗi lệnh thuộc một trong ba mức rủi ro. Mức đó quyết định có bao nhiêu thứ chắn giữa cú bấm của bạn và server.",
+          "points": [
+            {
+              "title": "An toàn",
+              "body": "Chạy ngay. Không có gì bắt bạn xác nhận, nên việc thường ngày vẫn trôi như thường ngày."
+            },
+            {
+              "title": "Cần xác nhận",
+              "body": "Capstio hỏi trước. Một cú bấm nhầm cuối ngày dài chỉ thành một câu hỏi, chưa thành thay đổi trên server."
+            },
+            {
+              "title": "Nguy hiểm",
+              "body": "Bạn phải gõ lại tên host để xác nhận. Gõ tên là phải đọc tên, và đó là lúc bạn nhận ra mình đang ở production chứ không phải staging."
+            }
+          ],
+          "note": "Ở mức nào thì mỗi thao tác cũng hiện lệnh shell tương đương kèm nút copy. Bạn đọc được thứ sắp chạy trước khi xác nhận."
+        },
+        {
+          "id": "fleet",
+          "title": "Còn chỗ nào đang cháy không",
+          "intro": "Sau một lần deploy hỏng, câu hỏi kế tiếp là nó có lan sang đâu không. Một lưới thẻ hiện mọi VPS cùng trạng thái, CPU, RAM, ổ đĩa và số container.",
+          "points": [
+            {
+              "title": "Lọc theo trạng thái",
+              "body": "Lọc lưới theo trạng thái là chỉ còn những host cần bạn. Staging và production nằm chung một lưới, nên không bên nào bị bên kia che mất."
+            },
+            {
+              "title": "Cảnh báo tới cả đội",
+              "body": "Ở gói Team, cảnh báo đi thêm qua Slack và webhook, nên cả đội cùng thấy. Nhưng chúng vẫn xuất phát từ một máy Mac đang mở Capstio."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "Những gì trang này không hứa",
+        "intro": "Mỗi giới hạn dưới đây quyết định Capstio có hợp với một đội đang chạy production hay không. Đọc chúng trước khi dựa vào nó cho lịch trực.",
+        "items": [
+          {
+            "title": "Cảnh báo chỉ chạy khi Capstio đang mở",
+            "body": "Cảnh báo chạy khi Capstio đang mở trên một máy Mac. Đây không phải giám sát cả ngày lẫn đêm: app đóng thì không ai biết host vừa rớt. Nếu production cần gọi người dậy ban đêm, hãy giữ một dịch vụ giám sát cho việc đó."
+          },
+          {
+            "title": "SSL không được cấu hình sẵn",
+            "body": "Deploy từ template không cấu hình SSL hay HTTPS. Chứng chỉ là việc bạn tự làm; Capstio báo cho bạn khi một chứng chỉ sắp hết hạn."
+          },
+          {
+            "title": "macOS 15 trở lên, ngoài ra không có gì",
+            "body": "Capstio là app Mac native cho macOS 15 trở lên, ưu tiên Apple Silicon. Đồng nghiệp dùng Windows hay Linux không có bản nào để cài."
+          }
+        ]
+      },
+      "related": ["safeConfig", "alerts"]
     }
   }
 }

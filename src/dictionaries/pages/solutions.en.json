@@ -187,6 +187,118 @@
         ]
       },
       "related": ["apps", "ai"]
+    },
+    "startupOps": {
+      "meta": {
+        "title": "Server management app for Mac: staging and production",
+        "description": "A server management app for Mac for 5-30 servers across staging and production: config edits backed up on the server, typed confirmation for dangerous commands, the whole fleet in one grid."
+      },
+      "title": "Editing production at midnight",
+      "intro": "It is midnight, and you change one line of nginx.conf on production. You save, and only then notice the semicolon missing at the end of it.",
+      "labels": {
+        "more": "Read more",
+        "related": "Read next",
+        "note": "Note",
+        "soon": {
+          "title": "0.1.0 is not released yet",
+          "body": "This page describes how a team would run staging and production with Capstio. There is no build to install today; the release notes will say when there is one.",
+          "cta": "Open the release notes"
+        }
+      },
+      "sections": [
+        {
+          "id": "midnight",
+          "title": "Why add a step at 2am",
+          "intro": "Five to 30 servers usually means staging and production side by side. The mistake is rarely not knowing the command. It is the hour, and a tab that looked like staging.",
+          "points": [
+            {
+              "title": "Friction on purpose",
+              "body": "Dangerous actions should carry friction. The point is not to slow you down. It is that at 2am there is still one step where you can stop."
+            },
+            {
+              "title": "Only where it counts",
+              "body": "A check that fires on every click gets clicked through without reading. The friction belongs on the few actions that can take production down."
+            }
+          ]
+        },
+        {
+          "id": "config",
+          "title": "What happens between typing and restarting",
+          "intro": "Syntax errors are reported while you type, with their line number, before you press save. If something still slips through, the save itself leaves a way back.",
+          "points": [
+            {
+              "title": "A copy before the write",
+              "body": "Before writing, Capstio copies the file to file.bak-YYYYMMDD-HHMM on the server. The timestamp in the name tells you which edit each backup came before."
+            },
+            {
+              "title": "A check after the write",
+              "body": "For Nginx it then runs nginx -t, and for a Compose file docker compose config. A broken nginx.conf answers with test failed before you restart anything."
+            },
+            {
+              "title": "Back in one click",
+              "body": "The diff shows exactly what changed against the previous version. The backups are listed, restoring one is a single click, and Capstio then suggests restarting the app."
+            },
+            {
+              "title": "Root-owned files stay root-owned",
+              "body": "nginx.conf usually belongs to root. Capstio opens it through sudo and does not change who owns the file."
+            }
+          ]
+        },
+        {
+          "id": "risk",
+          "title": "Which commands ask before they run",
+          "intro": "Every command sits at one of three risk levels. The level decides how much stands between your click and the server.",
+          "points": [
+            {
+              "title": "Safe",
+              "body": "Runs immediately. Nothing asks you to confirm, so routine work stays routine."
+            },
+            {
+              "title": "Needs confirmation",
+              "body": "Capstio asks first. A misclick at the end of a long day becomes a question, not a change on the server."
+            },
+            {
+              "title": "Dangerous",
+              "body": "You retype the host name to confirm. Typing the name forces you to read it, which is when you notice you are on production rather than staging."
+            }
+          ],
+          "note": "Every action, at every level, shows the equivalent shell command with a copy button. You can read what will run before you confirm it."
+        },
+        {
+          "id": "fleet",
+          "title": "Is anything else on fire",
+          "intro": "After a bad deploy, the next question is whether it spread. A card grid shows every VPS with its status, CPU, RAM, disk and container count.",
+          "points": [
+            {
+              "title": "Filter by state",
+              "body": "Filter the grid by state and it shrinks to the hosts that need you. Staging and production sit in the same grid, so neither hides behind the other."
+            },
+            {
+              "title": "Alerts that reach the team",
+              "body": "On Team, alerts also go to Slack and webhooks, so the rest of the team sees them too. They still start from a Mac where Capstio is open."
+            }
+          ]
+        }
+      ],
+      "limits": {
+        "title": "What this does not cover",
+        "intro": "Each limit below changes whether Capstio fits a team running production. Read them before you rely on it for an on-call rotation.",
+        "items": [
+          {
+            "title": "Alerts only while Capstio is open",
+            "body": "Alerts run while Capstio is open on a Mac. It does not watch your servers around the clock: when the app is closed, nobody hears that a host dropped. If production needs paging at night, keep a monitoring service for that."
+          },
+          {
+            "title": "SSL is not set up for you",
+            "body": "Deploying from a template does not configure SSL or HTTPS. Certificates are yours to set up; Capstio notifies you when one is about to expire."
+          },
+          {
+            "title": "macOS 15 or later, nothing else",
+            "body": "Capstio is a native Mac app for macOS 15 or later, Apple Silicon first. Teammates on Windows or Linux have no build to install."
+          }
+        ]
+      },
+      "related": ["safeConfig", "alerts"]
     }
   }
 }
