@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "Giới thiệu Capstio: tên gọi và The Capstio Authors",
+    "description": "Vì sao Capstio lấy tên từ capstan, bốn nguyên tắc của ứng dụng macOS quản lý nhiều VPS qua SSH chuẩn, và ai làm ra nó: The Capstio Authors, nhóm phát hành."
+  },
+  "title": "Giới thiệu Capstio",
+  "intro": "Mỗi VPS một tab terminal, vậy mà bạn vẫn quên app nào đang chạy ở máy nào. Capstio ra đời cho đúng lúc đó: nhiều server, một người, một cửa sổ.",
+  "sections": [
+    {
+      "id": "what-it-is",
+      "title": "Capstio là gì",
+      "intro": "Capstio là ứng dụng macOS native để quản lý nhiều VPS trong một cửa sổ. Trong đó có SSH, Docker, file cấu hình, giám sát và thư viện lệnh đã lưu.",
+      "body": [
+        "Ứng dụng cần macOS 15 trở lên và ưu tiên chip Apple Silicon. Không có bản cho Windows, Linux, iOS hay Android. Bản 0.1.0 sắp ra mắt, hiện chưa phát hành công khai."
+      ]
+    },
+    {
+      "id": "name",
+      "title": "Vì sao tên là Capstio",
+      "intro": "Cái tên lấy từ chữ capstan, đọc là \"CAP-stee-oh\". Trên tàu buồm, capstan là chiếc tời đứng mà thủy thủ quay vòng để thu neo về.",
+      "body": [
+        "Bí quyết của chiếc tời là đòn bẩy. Một người đi vòng quanh nó kéo được vật nặng gấp nhiều lần cơ thể mình. Capstio nhận đúng phần việc ấy cho dàn server của bạn: một người, một khối việc nặng.",
+        "Chiếc tời ở đây là một cửa sổ chứa mọi VPS. App hiện chung một danh sách, dù chạy bằng Docker Compose, PM2 hay systemd. Khi sửa cấu hình, cú pháp được kiểm ngay lúc gõ và file được sao lưu trên server trước khi lưu. Có diff để so, và khôi phục chỉ cần một cú bấm.",
+        "Sợi dây kéo là SSH thông thường, đường bạn vẫn dùng hằng ngày. Nút nào cũng cho thấy lệnh shell tương đương, kèm nút sao chép. Bạn luôn biết mình đang kéo cái gì, và kéo bằng cách nào."
+      ]
+    },
+    {
+      "id": "principles",
+      "title": "Bốn nguyên tắc làm nên ứng dụng",
+      "intro": "Những nguyên tắc này quyết định thứ gì được đưa vào Capstio và thứ gì ở ngoài.",
+      "body": []
+    },
+    {
+      "id": "authors",
+      "title": "Ai làm ra Capstio",
+      "intro": "Capstio do The Capstio Authors làm ra và phát hành. Cái tên đó nằm ở dòng bản quyền của ứng dụng và của trang này.",
+      "body": [
+        "Ứng dụng và trang web có hai ngôn ngữ, tiếng Việt và tiếng Anh. Mỗi bản được viết riêng, không phải dịch máy."
+      ]
+    }
+  ],
+  "principles": [
+    {
+      "title": "Không agent",
+      "body": "Capstio vào VPS bằng SSH chuẩn, không cài gì lên máy chủ và không có server trung gian ở giữa. Một số tính năng cần Docker, PM2 hoặc systemd có sẵn trên server."
+    },
+    {
+      "title": "Local-first",
+      "body": "Các tính năng chạy trên máy Mac dùng được mà không cần đăng nhập. Tính năng nhóm và đồng bộ thì cần tài khoản."
+    },
+    {
+      "title": "Native thật sự",
+      "body": "Ứng dụng viết bằng Swift và SwiftUI, cư xử như mọi app Mac khác. Sáng tối theo hệ thống, có Touch ID, và phím tắt phủ khắp ứng dụng."
+    },
+    {
+      "title": "Chìa khóa trong tay bạn",
+      "body": "Mật khẩu và khóa riêng nằm trong macOS Keychain, AI dùng key hoặc tài khoản của chính bạn. Kho của nhóm có một recovery key do bạn giữ: mất nó cùng mọi thiết bị thì không ai khôi phục được dữ liệu nhóm."
+    }
+  ]
+}

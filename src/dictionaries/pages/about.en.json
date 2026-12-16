@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "title": "About Capstio: the name and The Capstio Authors",
+    "description": "Why Capstio is named after the capstan, the four rules behind the native macOS app for many VPSs over standard SSH, and who makes it: The Capstio Authors."
+  },
+  "title": "About Capstio",
+  "intro": "You keep one terminal tab per VPS and still lose track of which app runs where. Capstio was made for that moment: many servers, one person, one window.",
+  "sections": [
+    {
+      "id": "what-it-is",
+      "title": "What Capstio is",
+      "intro": "Capstio is a native macOS app for running many VPSs from one window. It covers SSH, Docker, config files, monitoring and a library of saved commands.",
+      "body": [
+        "It needs macOS 15 or later and is built for Apple Silicon first. There is no Windows, Linux, iOS or Android build. Version 0.1.0 is coming soon and is not public yet."
+      ]
+    },
+    {
+      "id": "name",
+      "title": "Why it is called Capstio",
+      "intro": "The name comes from capstan and is said CAP-stee-oh. On a sailing ship, the capstan is the upright winch the crew turns to bring the anchor home.",
+      "body": [
+        "What makes a capstan work is leverage. A single person walking it round moves a load many times their own weight. That ratio between one operator and a heavy load is the job Capstio takes on for your servers.",
+        "The winch is one window holding every VPS. It gives you one app list, whether an app runs on Docker Compose, PM2 or systemd. Config edits are checked as you type, backed up on the server before saving, and restored from a diff in one click.",
+        "The rope is plain SSH, the line you already use. Every button shows the shell command it stands for, with a copy button next to it. You can always see what is being pulled and how."
+      ]
+    },
+    {
+      "id": "principles",
+      "title": "Four rules behind the app",
+      "intro": "These rules decide what goes into Capstio and what stays out.",
+      "body": []
+    },
+    {
+      "id": "authors",
+      "title": "Who makes Capstio",
+      "intro": "Capstio is made and published by The Capstio Authors. That name sits on the copyright line of the app and of this site.",
+      "body": [
+        "The app and this site are written in two languages, Vietnamese and English. Each version is written on its own, not translated by machine."
+      ]
+    }
+  ],
+  "principles": [
+    {
+      "title": "Agentless",
+      "body": "Capstio reaches your VPS over standard SSH, with nothing to install on it and no relay server in between. Some features expect Docker, PM2 or systemd to be on the server already."
+    },
+    {
+      "title": "Local-first",
+      "body": "You can use the local features on your Mac without signing in. Team features and sync need an account."
+    },
+    {
+      "title": "Actually native",
+      "body": "It is written in Swift and SwiftUI and behaves like any Mac app. Light and dark follow the system, Touch ID works, and keyboard shortcuts cover the whole app."
+    },
+    {
+      "title": "You hold the keys",
+      "body": "Passwords and private keys live in the macOS Keychain, and AI runs on your own key or account. The team vault has a recovery key you keep: lose it and every device, and no one can restore the team's data."
+    }
+  ]
+}
