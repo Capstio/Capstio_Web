@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "title": "Insights: running VPSs, Docker and SSH",
+    "description": "Hands-on notes on running VPSs: Docker, SSH, config files and security. Every command shown has been run, and each post says where its advice stops."
+  },
+  "title": "Insights",
+  "intro": "Notes on running VPSs: Docker, SSH, config files and security. Every command in a post has been run and its output is real, and each post says where its advice stops.",
+  "feed": {
+    "title": "Capstio Insights",
+    "description": "Hands-on notes on running VPSs: Docker, SSH, config files and security.",
+    "link": "RSS feed"
+  },
+  "categories": {
+    "label": "Categories",
+    "all": { "name": "All posts", "description": "Everything, newest first." },
+    "guides": { "name": "Guides", "description": "Solve one concrete task, by command and in Capstio." },
+    "compare": { "name": "Comparisons and choices", "description": "Help with a decision, with sources and the date of the comparison." },
+    "engineering": { "name": "Engineering and security", "description": "How Capstio works, and why it works that way." },
+    "product": { "name": "Product news", "description": "Launches and major features." }
+  },
+  "list": {
+    "title": "Posts",
+    "readingTime": "{minutes} min read",
+    "count": "{count} posts"
+  },
+  "empty": {
+    "body": "Hands-on notes for this category are on their way, with every command run before it is published; until then, the feature pages show what Capstio does.",
+    "link": "See all features"
+  },
+  "pagination": {
+    "label": "Pages",
+    "previous": "Newer posts",
+    "next": "Older posts",
+    "page": "Page {page} of {total}"
+  },
+  "post": {
+    "published": "Published",
+    "updated": "Updated",
+    "by": "By",
+    "readingTime": "{minutes} min read",
+    "output": "Output",
+    "back": "All posts"
+  }
+}
