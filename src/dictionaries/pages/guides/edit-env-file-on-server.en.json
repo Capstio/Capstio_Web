@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "title": "Edit a .env file on a server and restart the app safely",
+    "description": "Change a .env file on a VPS without leaking secrets or breaking the app: back up, edit, check, then recreate the Compose service or restart the systemd unit that reads it. Tested on Ubuntu 24.04."
+  },
+  "name": "Edit a .env file on a server",
+  "title": "Edit a .env file on a server, and restart the app that reads it",
+  "problem": "You need to change one value in a .env file on the server, and the app has to pick it up without a typo taking it down or a secret ending up somewhere it should not.",
+  "summary": "Lock down the file, back it up, edit, check with docker compose config, then recreate or restart.",
+  "steps": [
+    {
+      "id": "permissions",
+      "title": "Check who can read it",
+      "body": "A .env file usually holds database passwords and API keys. In the test it was created readable by every user on the server (-rw-r--r--). chmod 600 leaves read and write to the owner only.",
+      "commands": [
+        {
+          "command": "ls -l .env",
+          "caption": "Shows the owner and the mode"
+        },
+        {
+          "command": "chmod 600 .env",
+          "caption": "Owner can read and write; nobody else can read"
+        }
+      ],
+      "output": "-rw-r--r-- 1 deploy deploy 83 Dec 16 03:55 .env\n-rw------- 1 deploy deploy 83 Dec 16 03:55 .env"
+    },
+    {
+      "id": "edit",
+      "title": "Back up, edit, compare",
+      "body": "cp -p keeps the mode, so the backup is as locked down as the original. Edit with your editor or, for one value, with sed: the ^ anchors the match to the start of the line so a similar key elsewhere is left alone. diff shows exactly what changed.",
+      "commands": [
+        {
+          "command": "cp -p .env .env.bak",
+          "caption": "A backup with the same mode"
+        },
+        {
+          "command": "sed -i 's/^LOG_LEVEL=.*/LOG_LEVEL=debug/' .env",
+          "caption": "Changes one value in place"
+        },
+        {
+          "command": "diff .env.bak .env",
+          "caption": "The change, line by line"
+        }
+      ],
+      "output": "2c2\n< LOG_LEVEL=info\n---\n> LOG_LEVEL=debug"
+    },
+    {
+      "id": "check",
+      "title": "Let Compose check it",
+      "body": "docker compose config reads compose.yaml and every env file it uses. --quiet prints nothing when all is well and only reports errors, so the values themselves do not end up on your screen.",
+      "commands": [
+        {
+          "command": "docker compose config --quiet",
+          "caption": "Checks the compose file and its env files"
+        }
+      ],
+      "output": "failed to read /home/deploy/shop/.env: line 4: key cannot contain a space"
+    },
+    {
+      "id": "apply-compose",
+      "title": "Apply it: Compose",
+      "body": "A container reads its environment once, when it is created. docker compose up -d sees that the environment changed and recreates the affected services. Then read the value inside the container to confirm.",
+      "commands": [
+        {
+          "command": "docker compose up -d",
+          "caption": "Recreates the services whose environment changed"
+        },
+        {
+          "command": "docker compose exec web printenv LOG_LEVEL",
+          "caption": "The value the running container sees"
+        }
+      ],
+      "output": " Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\ndebug"
+    },
+    {
+      "id": "apply-systemd",
+      "title": "Apply it: systemd",
+      "body": "A unit that loads the file with EnvironmentFile= reads it each time the unit starts, so a restart is enough. Editing the .env alone does not need daemon-reload; editing the unit file does.",
+      "commands": [
+        {
+          "command": "sudo systemctl restart worker",
+          "caption": "Restarts the unit so it reads the file again"
+        }
+      ],
+      "output": "node worker: job 1 done, LOG_LEVEL=debug",
+      "note": "In the test run, the worker kept printing LOG_LEVEL=info after the edit until the restart, then printed LOG_LEVEL=debug."
+    },
+    {
+      "id": "restore",
+      "title": "Roll back if the app misbehaves",
+      "body": "Copy the backup over the file and apply it the same way.",
+      "commands": [
+        {
+          "command": "cp -p .env.bak .env && docker compose up -d",
+          "caption": "Puts the old values back and recreates the services"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "docker compose restart after editing .env",
+      "body": "restart keeps the old container and its old environment. In the test run the value stayed info after restart and became debug after up -d."
+    },
+    {
+      "title": "Spaces in a key",
+      "body": "A line such as LOG LEVEL=debug breaks the whole file: Compose stops with \"key cannot contain a space\"."
+    },
+    {
+      "title": "Printing the config to check it",
+      "body": "docker compose config without --quiet prints the resolved configuration, environment values included, to your screen and your terminal history."
+    },
+    {
+      "title": "A backup anyone can read",
+      "body": "A new file gets the default mode, which was -rw-r--r-- in the test: readable by every user on the server. cp -p kept the backup at 600, like the original."
+    }
+  ],
+  "capstio": {
+    "intro": "Capstio's editor knows .env files: it masks secret values and backs up the file on the server before every save. Try the editor in the demo below, which runs in your browser with sample data.",
+    "visual": "files",
+    "points": [
+      {
+        "title": "Backup before every save",
+        "body": "Capstio backs up the file on the server before each save. Browse the backups, compare versions side by side and restore one with a single click."
+      },
+      {
+        "title": "Secrets masked on screen",
+        "body": "Secret values in .env files are masked, so sharing your screen while editing config is safer."
+      },
+      {
+        "title": "docker compose config after saving",
+        "body": "After you save a file a Compose project uses, Capstio runs docker compose config on the server, so a broken file shows up before you restart."
+      },
+      {
+        "title": "Restart from the Apps list",
+        "body": "Then restart the app from the Apps list, where each button shows the shell command it runs."
+      }
+    ],
+    "note": "Capstio edits the files already on the server over SFTP and installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "safeConfig",
+    "apps"
+  ],
+  "technology": [
+    "dockerManager",
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Docker Engine 29.1.3 and Docker Compose 2.40.3 from the Ubuntu archive, and systemd 255"
+  }
+}

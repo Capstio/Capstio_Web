@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "title": "Sửa file .env trên server và restart app an toàn",
+    "description": "Đổi file .env trên VPS mà không lộ secret hay làm hỏng app: sao lưu, sửa, kiểm tra, rồi tạo lại service Compose hoặc restart unit systemd đang đọc file đó. Đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Sửa file .env trên server",
+  "title": "Sửa file .env trên server, rồi restart app đang đọc nó",
+  "problem": "Bạn cần đổi một giá trị trong file .env trên server, app phải nhận giá trị mới mà không vì gõ nhầm mà sập, và secret không bị lộ ra chỗ không nên.",
+  "summary": "Khoá quyền file, sao lưu, sửa, kiểm tra bằng docker compose config, rồi tạo lại hoặc restart.",
+  "steps": [
+    {
+      "id": "permissions",
+      "title": "Kiểm tra ai đọc được file",
+      "body": "File .env thường chứa mật khẩu database và API key. Trong bài thử, file được tạo ra với quyền mọi user trên server đều đọc được (-rw-r--r--). chmod 600 chỉ để chủ file đọc và ghi.",
+      "commands": [
+        {
+          "command": "ls -l .env",
+          "caption": "Xem chủ sở hữu và quyền"
+        },
+        {
+          "command": "chmod 600 .env",
+          "caption": "Chủ file đọc và ghi được; người khác không đọc được"
+        }
+      ],
+      "output": "-rw-r--r-- 1 deploy deploy 83 Dec 16 03:55 .env\n-rw------- 1 deploy deploy 83 Dec 16 03:55 .env"
+    },
+    {
+      "id": "edit",
+      "title": "Sao lưu, sửa, so sánh",
+      "body": "cp -p giữ nguyên quyền, nên bản sao lưu cũng được khoá chặt như bản gốc. Sửa bằng trình soạn thảo, hoặc với một giá trị thì dùng sed: dấu ^ neo vào đầu dòng để không đụng tới key tương tự ở chỗ khác. diff cho thấy chính xác cái gì đã đổi.",
+      "commands": [
+        {
+          "command": "cp -p .env .env.bak",
+          "caption": "Bản sao lưu cùng quyền"
+        },
+        {
+          "command": "sed -i 's/^LOG_LEVEL=.*/LOG_LEVEL=debug/' .env",
+          "caption": "Đổi một giá trị ngay trong file"
+        },
+        {
+          "command": "diff .env.bak .env",
+          "caption": "Thay đổi theo từng dòng"
+        }
+      ],
+      "output": "2c2\n< LOG_LEVEL=info\n---\n> LOG_LEVEL=debug"
+    },
+    {
+      "id": "check",
+      "title": "Để Compose kiểm tra",
+      "body": "docker compose config đọc compose.yaml và mọi file env mà nó dùng. --quiet không in gì khi mọi thứ ổn và chỉ báo lỗi, nên các giá trị không hiện ra màn hình.",
+      "commands": [
+        {
+          "command": "docker compose config --quiet",
+          "caption": "Kiểm tra file compose và các file env của nó"
+        }
+      ],
+      "output": "failed to read /home/deploy/shop/.env: line 4: key cannot contain a space"
+    },
+    {
+      "id": "apply-compose",
+      "title": "Áp dụng: Compose",
+      "body": "Container chỉ đọc biến môi trường một lần, lúc được tạo. docker compose up -d thấy môi trường đã đổi và tạo lại các service bị ảnh hưởng. Sau đó đọc giá trị bên trong container để chắc chắn.",
+      "commands": [
+        {
+          "command": "docker compose up -d",
+          "caption": "Tạo lại các service có môi trường thay đổi"
+        },
+        {
+          "command": "docker compose exec web printenv LOG_LEVEL",
+          "caption": "Giá trị mà container đang chạy nhìn thấy"
+        }
+      ],
+      "output": " Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\ndebug"
+    },
+    {
+      "id": "apply-systemd",
+      "title": "Áp dụng: systemd",
+      "body": "Unit nạp file bằng EnvironmentFile= sẽ đọc lại file mỗi lần unit khởi động, nên restart là đủ. Chỉ sửa .env thì không cần daemon-reload; sửa file unit thì cần.",
+      "commands": [
+        {
+          "command": "sudo systemctl restart worker",
+          "caption": "Restart unit để nó đọc lại file"
+        }
+      ],
+      "output": "node worker: job 1 done, LOG_LEVEL=debug",
+      "note": "Lúc chạy thử, sau khi sửa file worker vẫn in LOG_LEVEL=info cho tới khi restart, rồi mới in LOG_LEVEL=debug."
+    },
+    {
+      "id": "restore",
+      "title": "Quay lại nếu app chạy sai",
+      "body": "Copy bản sao lưu đè lên file rồi áp dụng lại như trên.",
+      "commands": [
+        {
+          "command": "cp -p .env.bak .env && docker compose up -d",
+          "caption": "Trả lại giá trị cũ và tạo lại các service"
+        }
+      ]
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "docker compose restart sau khi sửa .env",
+      "body": "restart giữ container cũ cùng môi trường cũ. Lúc chạy thử, giá trị vẫn là info sau restart và chỉ thành debug sau up -d."
+    },
+    {
+      "title": "Dấu cách trong key",
+      "body": "Một dòng như LOG LEVEL=debug làm hỏng cả file: Compose dừng với lỗi \"key cannot contain a space\"."
+    },
+    {
+      "title": "In cấu hình ra để kiểm tra",
+      "body": "docker compose config không có --quiet sẽ in cấu hình đã giải, gồm cả giá trị môi trường, ra màn hình và vào lịch sử terminal."
+    },
+    {
+      "title": "Bản sao lưu ai cũng đọc được",
+      "body": "File mới nhận quyền mặc định, trong bài thử là -rw-r--r--: mọi user trên server đều đọc được. cp -p giữ bản sao lưu ở 600, giống bản gốc."
+    }
+  ],
+  "capstio": {
+    "intro": "Trình soạn thảo của Capstio hiểu file .env: nó che giá trị bí mật và sao lưu file trên server trước mỗi lần lưu. Thử trình soạn thảo trong bản demo bên dưới, chạy trên trình duyệt với dữ liệu mẫu.",
+    "visual": "files",
+    "points": [
+      {
+        "title": "Sao lưu trước mỗi lần lưu",
+        "body": "Capstio sao lưu file trên server trước mỗi lần lưu. Xem lại các bản sao lưu, so sánh hai phiên bản cạnh nhau và khôi phục chỉ với một cú bấm."
+      },
+      {
+        "title": "Che secret trên màn hình",
+        "body": "Giá trị bí mật trong file .env được che đi, nên chia sẻ màn hình trong lúc sửa cấu hình an toàn hơn."
+      },
+      {
+        "title": "docker compose config sau khi lưu",
+        "body": "Sau khi bạn lưu một file mà project Compose dùng, Capstio chạy docker compose config trên server, nên file lỗi hiện ra trước khi bạn restart."
+      },
+      {
+        "title": "Restart từ danh sách Apps",
+        "body": "Sau đó restart app từ danh sách Apps, nơi mỗi nút hiện lệnh shell mà nó chạy."
+      }
+    ],
+    "note": "Capstio sửa file có sẵn trên server qua SFTP và không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "safeConfig",
+    "apps"
+  ],
+  "technology": [
+    "dockerManager",
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Docker Engine 29.1.3 và Docker Compose 2.40.3 từ kho Ubuntu, và systemd 255"
+  }
+}

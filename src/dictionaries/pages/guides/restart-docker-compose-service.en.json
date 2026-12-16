@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "title": "How to restart one Docker Compose service on a VPS",
+    "description": "Restart a single Docker Compose service over SSH with docker compose restart, and know when you need docker compose up -d instead. Tested on Ubuntu 24.04."
+  },
+  "name": "Restart one Compose service",
+  "title": "Restart one Docker Compose service on a VPS",
+  "problem": "One service of your Compose stack misbehaves and you want to restart only that service, without taking the database and the rest of the stack down with it.",
+  "summary": "Restart a single service, and know when restart is not enough and you need up -d.",
+  "steps": [
+    {
+      "id": "find-service",
+      "title": "Find the service name",
+      "body": "Connect over SSH and go to the folder that holds the compose file (compose.yaml or docker-compose.yml): Compose reads the file from the current folder. The SERVICE column is the name the next commands take; NAME is the container name, which is a different thing.",
+      "commands": [
+        {
+          "command": "docker compose ps",
+          "caption": "Lists the running services of this project with their status and ports"
+        }
+      ],
+      "output": "NAME           IMAGE               COMMAND                  SERVICE   CREATED                  STATUS                  PORTS\nshop-cache-1   redis:7-alpine      \"docker-entrypoint.s…\"   cache     Less than a second ago   Up Less than a second   6379/tcp\nshop-web-1     nginx:1.27-alpine   \"/docker-entrypoint.…\"   web       Less than a second ago   Up Less than a second   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp"
+    },
+    {
+      "id": "restart",
+      "title": "Restart only that service",
+      "body": "Put the service name after restart. Compose stops and starts that one container and leaves the other services running. Then check that it came back: STATUS should read Up with a fresh time.",
+      "commands": [
+        {
+          "command": "docker compose restart web",
+          "caption": "Restarts the web service only"
+        },
+        {
+          "command": "docker compose ps web",
+          "caption": "Shows that one service again"
+        }
+      ],
+      "output": " Container shop-web-1  Restarting\n Container shop-web-1  Started\nNAME         IMAGE               COMMAND                  SERVICE   CREATED        STATUS                  PORTS\nshop-web-1   nginx:1.27-alpine   \"/docker-entrypoint.…\"   web       1 second ago   Up Less than a second   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp"
+    },
+    {
+      "id": "apply-changes",
+      "title": "Changed the compose file? Use up -d",
+      "body": "restart reuses the existing container exactly as it was created, so a new image, environment variable, port or volume in compose.yaml is ignored. docker compose up -d compares the file with what is running and recreates only the services that differ. --no-deps keeps Compose from also starting the services this one depends on.",
+      "commands": [
+        {
+          "command": "docker compose up -d web",
+          "caption": "Recreates web if its configuration changed; otherwise leaves it running"
+        },
+        {
+          "command": "docker compose up -d --no-deps web",
+          "caption": "The same, without touching the services web depends on"
+        },
+        {
+          "command": "docker compose exec web printenv APP_MODE",
+          "caption": "Reads one variable inside the running container, to confirm the change is live"
+        }
+      ],
+      "output": " Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\nmaintenance",
+      "note": "In the test run we added an environment variable to the web service in compose.yaml. After docker compose restart web the container still did not have it; after docker compose up -d web it did."
+    },
+    {
+      "id": "logs",
+      "title": "Read the last lines of its log",
+      "body": "If the service comes back but still fails, its log says why. --tail limits the output to the last lines of that one service.",
+      "commands": [
+        {
+          "command": "docker compose logs --tail 5 web",
+          "caption": "The last five log lines of web"
+        }
+      ],
+      "output": "web-1  | 2026/12/16 03:50:32 [notice] 1#1: start worker process 27\nweb-1  | 2026/12/16 03:50:32 [notice] 1#1: start worker process 28\nweb-1  | 2026/12/16 03:50:32 [notice] 1#1: start worker process 29\nweb-1  | 2026/12/16 03:50:32 [notice] 1#1: start worker process 30\nweb-1  | 2026/12/16 03:50:32 [notice] 1#1: start worker process 31"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Leaving out the service name",
+      "body": "docker compose restart with no name restarts every service of the project, the database included."
+    },
+    {
+      "title": "Using restart after editing compose.yaml",
+      "body": "restart keeps the old container, so the edit never reaches it. Use docker compose up -d after any change to the file."
+    },
+    {
+      "title": "Running it from the wrong folder",
+      "body": "Outside the project folder Compose answers \"no configuration file provided: not found\". cd into the folder, or point at the file with -f."
+    },
+    {
+      "title": "No restart policy",
+      "body": "In the test run, containers without restart: unless-stopped stayed stopped after the Docker service restarted. Add the policy to services that must come back on their own."
+    }
+  ],
+  "capstio": {
+    "intro": "The same restart, from a list instead of a folder you have to remember. Try the demo below: it runs in your browser with sample data.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "One list for every stack",
+        "body": "Capstio scans the server over standard SSH and lists Docker Compose apps next to PM2 and systemd apps. Nothing is installed on the VPS."
+      },
+      {
+        "title": "Restart with the command in view",
+        "body": "The Restart button on a Compose app runs docker compose restart for it, and shows that command with a copy button."
+      },
+      {
+        "title": "Restart loops stand out",
+        "body": "Apps stuck restarting over and over are highlighted in the list, so you see them before you go looking."
+      }
+    ],
+    "note": "Capstio uses the Docker and Compose already on the server. The Free plan covers one server."
+  },
+  "features": [
+    "apps",
+    "docker"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Docker Engine 29.1.3 and Docker Compose 2.40.3 from the Ubuntu archive"
+  }
+}

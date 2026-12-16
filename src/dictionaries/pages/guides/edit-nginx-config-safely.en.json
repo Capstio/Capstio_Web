@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "title": "Edit Nginx config safely: back up, nginx -t, reload, restore",
+    "description": "Edit an Nginx site config on a live server: back up the file, test with nginx -t, reload without dropping the site, and restore the backup if it breaks. Tested on Ubuntu 24.04."
+  },
+  "name": "Edit Nginx config safely",
+  "title": "Edit Nginx config without taking the site down",
+  "problem": "You need to change an Nginx config on a live server, and a typo must not take every site on it offline.",
+  "summary": "Back up, edit, nginx -t, reload, and know how to put the old file back.",
+  "steps": [
+    {
+      "id": "backup",
+      "title": "Back up the file first",
+      "body": "Copy the file next to itself before you touch it. -p keeps the owner, mode and timestamp. Keep the copy in sites-available, which Nginx does not load, never in sites-enabled or conf.d.",
+      "commands": [
+        {
+          "command": "sudo cp -p /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak",
+          "caption": "Copies the site config to default.bak"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "title": "Edit, then test before anything else",
+      "body": "Make your change in your editor, as root. Then run nginx -t: it parses every file Nginx would load and reports the file and line of the first error, without touching the running server.",
+      "commands": [
+        {
+          "command": "sudo nginx -t",
+          "caption": "Tests the whole configuration"
+        }
+      ],
+      "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    {
+      "id": "reload",
+      "title": "Reload, then check the site",
+      "body": "reload starts new worker processes with the new config and lets the old ones finish their requests. Then request a page to see the change live.",
+      "commands": [
+        {
+          "command": "sudo systemctl reload nginx",
+          "caption": "Applies the new config without stopping Nginx"
+        },
+        {
+          "command": "curl -s localhost/health",
+          "caption": "Requests the location we added in the test"
+        }
+      ],
+      "output": "ok"
+    },
+    {
+      "id": "diff",
+      "title": "Review what changed",
+      "body": "diff -u compares the backup with the live file. Lines with + were added, lines with - were removed. Worth a look before you close the session.",
+      "commands": [
+        {
+          "command": "diff -u /etc/nginx/sites-available/default.bak /etc/nginx/sites-available/default",
+          "caption": "Shows the edit line by line"
+        }
+      ],
+      "output": "@@ -45,6 +45,10 @@\n \n \tserver_name _;\n \n+\tlocation = /health {\n+\t\treturn 200 \"ok\\n\";\n+\t}\n+\n \tlocation / {"
+    },
+    {
+      "id": "restore",
+      "title": "Restore the backup if it breaks",
+      "body": "If nginx -t fails and you cannot see why, or the site misbehaves after the reload, copy the backup back, test, and reload. The && stops the chain at the first command that fails.",
+      "commands": [
+        {
+          "command": "sudo cp -p /etc/nginx/sites-available/default.bak /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx",
+          "caption": "Puts the old file back, tests it and reloads"
+        }
+      ],
+      "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "restart instead of reload",
+      "body": "With a broken config, systemctl reload nginx failed in the test run but the site kept answering on the old config. systemctl restart nginx stopped Nginx and the site stopped answering."
+    },
+    {
+      "title": "A backup in sites-enabled",
+      "body": "Nginx loads every file in sites-enabled. A copy left there made nginx -t fail with \"a duplicate default server for 0.0.0.0:80\"."
+    },
+    {
+      "title": "nginx -t without sudo",
+      "body": "As a normal user nginx -t says the syntax is ok and then fails on open() \"/run/nginx.pid\" failed (13: Permission denied). That failure is about permissions, not your edit."
+    },
+    {
+      "title": "Closing the session too early",
+      "body": "Keep your SSH session open until you have requested the site and read the result."
+    }
+  ],
+  "capstio": {
+    "intro": "Capstio's editor checks Nginx syntax as you type and backs up the file on the server before it saves. The demo below shows the editor on a .env file, in your browser with sample data.",
+    "visual": "files",
+    "points": [
+      {
+        "title": "Backup before every save",
+        "body": "Capstio backs up the file on the server before each save. Browse the backups, compare versions side by side and restore one with a single click."
+      },
+      {
+        "title": "Nginx syntax while you type",
+        "body": "The editor highlights Nginx, YAML, .env, JSON and Caddyfile and flags syntax errors by line number while you type."
+      },
+      {
+        "title": "nginx -t after saving",
+        "body": "After you save an Nginx file, Capstio runs nginx -t on the server, so a broken file shows up before you reload."
+      },
+      {
+        "title": "Root-owned files",
+        "body": "Files owned by root, such as those under /etc/nginx, open through sudo, with no copying them elsewhere to edit."
+      }
+    ],
+    "note": "Capstio edits the files already on the server over SFTP and installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "safeConfig",
+    "terminal"
+  ],
+  "technology": [],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with nginx 1.24.0 from the Ubuntu archive"
+  }
+}

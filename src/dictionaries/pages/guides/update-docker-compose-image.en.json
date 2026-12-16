@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "title": "Update a Docker Compose image and roll back on a VPS",
+    "description": "Pull a newer image for one Compose service, recreate the container, and roll back to the exact previous image by digest. Commands tested on Ubuntu 24.04."
+  },
+  "name": "Update a Compose image",
+  "title": "Update a Docker Compose image, and roll back if it breaks",
+  "problem": "A newer image is out for one of your Compose services, and you want to move to it with a way back to the exact image you run today.",
+  "summary": "Record the current digest, pull, recreate, and pin the old digest to roll back.",
+  "steps": [
+    {
+      "id": "record",
+      "title": "Write down the image you run now",
+      "body": "A tag such as 1.27-alpine can point to a different image tomorrow. The digest (sha256:…) cannot, so it is the reliable way back. Save it somewhere before you pull anything.",
+      "commands": [
+        {
+          "command": "docker compose images web",
+          "caption": "The image, tag and image ID the web container runs"
+        },
+        {
+          "command": "docker image inspect --format '{{index .RepoDigests 0}}' nginx:1.27-alpine",
+          "caption": "Prints the digest of that image; keep this line"
+        }
+      ],
+      "output": "CONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED\nshop-web-1          nginx               1.27-alpine         linux/arm64/v8      65645c7bb6a0        21.8MB              15 seconds ago\nnginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    },
+    {
+      "id": "pull",
+      "title": "Pull the new image and recreate the container",
+      "body": "If you pin versions, change the tag in compose.yaml first (here from nginx:1.27-alpine to nginx:1.28-alpine). If the tag moves on its own, such as latest, leave the file as it is. pull downloads the image without touching the running container; up -d then recreates only the service whose image changed.",
+      "commands": [
+        {
+          "command": "docker compose pull web",
+          "caption": "Downloads the image for web only"
+        },
+        {
+          "command": "docker compose up -d web",
+          "caption": "Recreates web on the new image"
+        },
+        {
+          "command": "docker compose images web",
+          "caption": "Confirms the new tag and image ID"
+        }
+      ],
+      "output": " web Pulled \n Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\nCONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED\nshop-web-1          nginx               1.28-alpine         linux/arm64/v8      a8b39bd9cf0f        25.8MB              Less than a second ago"
+    },
+    {
+      "id": "rollback",
+      "title": "Roll back to the saved digest",
+      "body": "Put the digest you saved in step 1 on the image line of compose.yaml, for example image: nginx@sha256:65645c7b…, then run up -d again. The old image is still on disk until you prune it, so the rollback does not need the registry.",
+      "commands": [
+        {
+          "command": "docker compose up -d web",
+          "caption": "Recreates web on the pinned digest"
+        },
+        {
+          "command": "docker image ls nginx",
+          "caption": "Shows both images are still on disk"
+        }
+      ],
+      "output": " Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\nIMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA\nnginx:1.27-alpine   65645c7bb6a0       78.2MB         22.7MB   U    \nnginx:1.28-alpine   a8b39bd9cf0f       93.9MB         26.7MB",
+      "note": "In the test run the rollback came back on image ID 65645c7bb6a0, the same image as before the update."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Trusting the tag as a way back",
+      "body": "Rolling back to latest or even 1.27-alpine may give you a different image than the one you ran. Keep the digest."
+    },
+    {
+      "title": "Pruning right after the update",
+      "body": "docker image prune -a removes the image you would roll back to. Wait until the new version has run for a while."
+    },
+    {
+      "title": "Pulling without recreating",
+      "body": "pull only downloads. Until up -d runs, the container keeps the old image."
+    },
+    {
+      "title": "Forgetting the data",
+      "body": "An image rollback does not undo a database migration the new version already ran. Back up the volume before an update that changes data."
+    }
+  ],
+  "capstio": {
+    "intro": "In Capstio the Compose app in the Apps list carries a Pull button next to Restart and Stop. Try it in the demo below, which runs in your browser with sample data.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Pull from the list",
+        "body": "The Pull button on a Compose app runs docker compose pull and docker compose up -d in the app's folder, and shows that command with a copy button."
+      },
+      {
+        "title": "Know when an image changed",
+        "body": "Capstio tells you when a tag's digest changes, so you know an update is there."
+      },
+      {
+        "title": "Images on one screen",
+        "body": "Images, volumes and networks sit on the same screen as the containers, so you can see what is still on disk before you clean up."
+      }
+    ],
+    "note": "Capstio uses the Docker and Compose already on the server. The Free plan covers one server."
+  },
+  "features": [
+    "docker",
+    "apps"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Docker Engine 29.1.3 and Docker Compose 2.40.3 from the Ubuntu archive"
+  }
+}

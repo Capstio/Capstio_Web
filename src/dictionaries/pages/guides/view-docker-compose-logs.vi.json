@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "title": "Xem log Docker Compose của một service: theo dõi, tìm, xuất file",
+    "description": "Theo dõi log của một service Docker Compose, lọc theo thời gian, tìm lỗi và lưu ra file. Mọi lệnh đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Xem log Compose",
+  "title": "Theo dõi, tìm và xuất log của một service Compose",
+  "problem": "Một service trong stack Compose đang có vấn đề và bạn cần log của nó: xem trực tiếp, trong một khoảng thời gian, lọc lỗi, hoặc lưu ra file để gửi cho người khác.",
+  "summary": "Theo dõi một service, lọc theo thời gian, grep lỗi và lưu bản sao có timestamp.",
+  "steps": [
+    {
+      "id": "follow",
+      "title": "Theo dõi trực tiếp một service",
+      "body": "-f giữ log mở và in dòng mới ngay khi có; bấm Ctrl-C để dừng. --tail bắt đầu từ vài dòng cuối thay vì cả lịch sử, vốn có thể rất dài với service bận.",
+      "commands": [
+        {
+          "command": "docker compose logs -f --tail 3 web",
+          "caption": "Ba dòng cuối, rồi mọi dòng mới cho tới khi bấm Ctrl-C"
+        }
+      ],
+      "output": "web-1  | 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.5.0\" \"-\"\nweb-1  | 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\"\nweb-1  | 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET /missing.php HTTP/1.1\" 404 153 \"-\" \"curl/8.5.0\" \"-\""
+    },
+    {
+      "id": "window",
+      "title": "Giới hạn theo khoảng thời gian",
+      "body": "--since nhận một khoảng như 30m hay 2h, hoặc một mốc thời gian. -t thêm thời điểm Docker nhận từng dòng, hữu ích khi app không tự in giờ.",
+      "commands": [
+        {
+          "command": "docker compose logs --since 30m web",
+          "caption": "Mọi thứ web in ra trong 30 phút qua"
+        },
+        {
+          "command": "docker compose logs -t --tail 2 web",
+          "caption": "Hai dòng cuối kèm timestamp của Docker"
+        }
+      ],
+      "output": "web-1  | 2026-12-16T03:51:00.248733969Z 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\"\nweb-1  | 2026-12-16T03:51:00.248749552Z 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET /missing.php HTTP/1.1\" 404 153 \"-\" \"curl/8.5.0\" \"-\""
+    },
+    {
+      "id": "search",
+      "title": "Tìm lỗi",
+      "body": "Đưa log qua grep. --no-color bỏ mã màu Compose thêm vào phần tiền tố, để grep và file chỉ thấy chữ thuần; -i bỏ qua hoa thường.",
+      "commands": [
+        {
+          "command": "docker compose logs --no-color web | grep -i error",
+          "caption": "Chỉ những dòng có chữ error"
+        }
+      ],
+      "output": "web-1  | 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\""
+    },
+    {
+      "id": "export",
+      "title": "Lưu một bản ra file",
+      "body": "Chuyển output vào một file để tải về hoặc đính kèm. Giữ --timestamps để bản sao vẫn cho biết mỗi dòng xảy ra lúc nào.",
+      "commands": [
+        {
+          "command": "docker compose logs --no-color --timestamps web > web.log",
+          "caption": "Ghi toàn bộ log của web vào web.log"
+        },
+        {
+          "command": "wc -l web.log",
+          "caption": "Đếm số dòng đã lưu"
+        }
+      ],
+      "output": "28 web.log",
+      "note": "File log có thể chứa địa chỉ IP, email hoặc token mà app đã in ra. Xem lại trước khi gửi cho ai."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Tưởng còn log từ trước khi tạo lại",
+      "body": "docker compose logs đọc container hiện tại. Lúc chạy thử, sau khi up -d tạo lại web, các dòng của container cũ đã mất. Hãy lưu một bản trước khi tạo lại."
+    },
+    {
+      "title": "Quên ghi tên service",
+      "body": "Không có tên thì log của mọi service trộn lẫn, khó đọc và khó grep."
+    },
+    {
+      "title": "Dùng -f mà không có --tail",
+      "body": "Chỉ -f thì sẽ in cả lịch sử trước: lúc chạy thử nó in đủ 94 dòng rồi mới chờ dòng mới. Với service chạy nhiều tuần, đó là rất nhiều dữ liệu qua SSH."
+    },
+    {
+      "title": "Tìm sai chỗ",
+      "body": "Compose chỉ thấy những gì app ghi ra stdout và stderr. App ghi log vào file riêng trong container thì phải đọc file đó."
+    }
+  ],
+  "capstio": {
+    "intro": "Trong Capstio, log của một app Compose mở ngay từ danh sách Apps. Khung bên dưới cho thấy lệnh tương ứng với từng thao tác, cho Compose, PM2 và systemd.",
+    "visual": "command",
+    "points": [
+      {
+        "title": "Log ngay từ danh sách Apps",
+        "body": "Mở log của container, app Compose, tiến trình PM2, unit systemd, journald hay một file log từ cùng một chỗ."
+      },
+      {
+        "title": "Lọc và tô sáng",
+        "body": "Lọc theo ERROR, WARN và INFO, và tìm với từ khoá được tô sáng."
+      },
+      {
+        "title": "Lệnh luôn hiện ra",
+        "body": "Mỗi thao tác hiện lệnh shell tương đương kèm nút copy, để bạn tự chạy trong terminal khi cần."
+      }
+    ],
+    "note": "Log được đọc qua SSH chuẩn; Capstio không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "apps",
+    "docker"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Docker Engine 29.1.3 và Docker Compose 2.40.3 từ kho Ubuntu"
+  }
+}

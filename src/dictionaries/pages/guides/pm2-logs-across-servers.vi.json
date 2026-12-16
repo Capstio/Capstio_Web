@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "title": "Đọc log PM2 của mọi user trên một server",
+    "description": "PM2 chạy một daemon riêng cho mỗi user Linux, nên pm2 logs chỉ hiện app của bạn. Tìm mọi daemon PM2 trên server, liệt kê app của từng user và đọc log qua SSH. Đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Log PM2 của mọi user",
+  "title": "Đọc log PM2 của mọi user trên một server",
+  "problem": "pm2 list trống trơn, hoặc không có app bạn cần, vì app đó chạy dưới một user Linux khác với PM2 của riêng user đó.",
+  "summary": "Tìm daemon PM2 của từng user, liệt kê app và đọc log, mà không vô tình tạo thêm một PM2 rỗng cho root.",
+  "steps": [
+    {
+      "id": "find-daemons",
+      "title": "Tìm mọi daemon PM2",
+      "body": "Mỗi user Linux đã chạy PM2 có một daemon riêng tên God Daemon, kèm thư mục home trong ngoặc. Chữ [G] trong mẫu tìm giúp grep không bắt nhầm chính tiến trình của nó.",
+      "commands": [
+        {
+          "command": "ps -eo user=,args= | grep \"[G]od Daemon\"",
+          "caption": "Mỗi daemon PM2 một dòng: tên user, rồi thư mục PM2 của user đó"
+        }
+      ],
+      "output": "deploy   PM2 v7.1.4: God Daemon (/home/deploy/.pm2)\nshop     PM2 v7.1.4: God Daemon (/home/shop/.pm2)"
+    },
+    {
+      "id": "list",
+      "title": "Liệt kê app của từng user",
+      "body": "sudo -u chạy pm2 dưới quyền user đó, nên nó nói chuyện với đúng daemon của user đó. Vòng lặp làm việc này cho mọi user tìm được ở bước 1; thay bằng tên user của bạn.",
+      "commands": [
+        {
+          "command": "sudo -u shop pm2 list",
+          "caption": "Các app của user shop"
+        },
+        {
+          "command": "for u in deploy shop; do echo \"== $u\"; sudo -u \"$u\" pm2 list; done",
+          "caption": "Làm như trên cho nhiều user một lượt"
+        }
+      ],
+      "output": "== deploy\n│ 0  │ api    │ default     │ N/A     │ cluster │ 370      │ 2m     │ 0    │ online    │ 0%       │ 52.0mb   │ deploy   │ disabled │\n│ 1  │ api    │ default     │ N/A     │ cluster │ 371      │ 2m     │ 0    │ online    │ 0%       │ 51.8mb   │ deploy   │ disabled │\n== shop\n│ 0  │ worker    │ default     │ N/A     │ fork    │ 1772     │ 10s    │ 0    │ online    │ 0%       │ 52.9mb   │ shop     │ disabled │"
+    },
+    {
+      "id": "read",
+      "title": "Đọc log",
+      "body": "Mặc định pm2 logs sẽ theo dõi log liên tục. --nostream in vài dòng cuối rồi thoát, đúng thứ bạn cần trong script hay qua SSH. --lines đặt số dòng, --err chỉ hiện log lỗi.",
+      "commands": [
+        {
+          "command": "sudo -u shop pm2 logs worker --lines 5 --nostream",
+          "caption": "Vài dòng cuối của cả hai log của một app"
+        },
+        {
+          "command": "sudo -u shop pm2 logs worker --lines 3 --nostream --err",
+          "caption": "Chỉ log lỗi"
+        }
+      ],
+      "output": "[TAILING] Tailing last 3 lines for [worker] process (change the value with --lines option)\n/home/shop/.pm2/logs/worker-error.log last 3 lines:\n0|worker   | job 3 failed: upstream timeout\n0|worker   | job 6 failed: upstream timeout\n0|worker   | job 9 failed: upstream timeout"
+    },
+    {
+      "id": "files",
+      "title": "Hoặc đọc thẳng file log",
+      "body": "PM2 lưu output của mỗi app trong ~/.pm2/logs của user chạy app: tên-out.log và tên-error.log, thêm số instance ở chế độ cluster. Đọc bằng tail vẫn được kể cả khi lệnh pm2 không có trong PATH của bạn.",
+      "commands": [
+        {
+          "command": "sudo ls /home/deploy/.pm2/logs/",
+          "caption": "Các file log của một user"
+        },
+        {
+          "command": "sudo tail -n 3 /home/shop/.pm2/logs/worker-error.log",
+          "caption": "Vài dòng cuối của một file"
+        }
+      ],
+      "output": "api-error-0.log\napi-error-1.log\napi-out-0.log\napi-out-1.log\njob 3 failed: upstream timeout"
+    },
+    {
+      "id": "over-ssh",
+      "title": "Từ máy Mac, từng server một",
+      "body": "Bạn có thể chạy cùng lệnh qua SSH mà không cần mở shell. Lặp lại cho từng server, hoặc đặt trong vòng lặp qua danh sách host.",
+      "commands": [
+        {
+          "command": "ssh deploy@web-1 \"pm2 logs api --lines 5 --nostream\"",
+          "caption": "Vài dòng cuối của api trên web-1, chạy từ máy Mac"
+        }
+      ],
+      "output": "[TAILING] Tailing last 5 lines for [api] process (change the value with --lines option)\n/home/deploy/.pm2/logs/api-error-0.log last 5 lines:\n/home/deploy/.pm2/logs/api-error-1.log last 5 lines:\n/home/deploy/.pm2/logs/api-out-1.log last 5 lines:\n1|api      | api listening on 3000, pid 371\n…"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Chạy sudo pm2 list",
+      "body": "Lệnh này không hiện app của mọi user. Lúc chạy thử, nó khởi động một daemon PM2 mới, rỗng, cho root và in ra bảng trống. Hãy dùng sudo -u kèm tên user."
+    },
+    {
+      "title": "Quên --nostream trong script",
+      "body": "Thiếu cờ này, pm2 logs cứ theo dõi mãi. Lúc chạy thử, ssh deploy@web-1 \"pm2 logs api --lines 1\" vẫn chạy khi chúng tôi dừng nó sau tám giây."
+    },
+    {
+      "title": "Chỉ đọc một instance ở chế độ cluster",
+      "body": "App cluster ghi mỗi instance một file (api-out-0.log, api-out-1.log). Chỉ tail một file thì bạn chỉ thấy một nửa số request."
+    }
+  ],
+  "capstio": {
+    "intro": "Trong Capstio, app PM2 nằm trong danh sách Apps cùng app Compose và systemd của cùng server. Thử danh sách đó trong bản demo bên dưới, chạy ngay trên trình duyệt với dữ liệu mẫu.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "PM2 cạnh mọi thứ khác",
+        "body": "Capstio quét server qua SSH tìm app chạy bằng PM2, Docker Compose hay systemd và liệt kê chung, với cùng nút Restart và Stop."
+      },
+      {
+        "title": "Log lọc được",
+        "body": "Mở log của một app PM2, lọc theo ERROR, WARN và INFO, và tìm với từ khoá được tô sáng."
+      },
+      {
+        "title": "Lệnh đứng sau mỗi nút",
+        "body": "Mỗi thao tác hiện lệnh pm2 mà nó chạy, kèm nút copy."
+      }
+    ],
+    "note": "Capstio dùng PM2 có sẵn trên server và không cài gì lên VPS. Nếu một app không có trong danh sách, các lệnh ở trên sẽ cho biết nó chạy dưới PM2 của user nào."
+  },
+  "features": [
+    "apps",
+    "terminal"
+  ],
+  "technology": [
+    "pm2Gui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Node.js 18.19.1 và PM2 7.1.4"
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "title": "pm2 reload và pm2 restart: deploy Node.js không gián đoạn",
+    "description": "Khi nào pm2 reload giữ app Node.js luôn trả lời và khi nào không, khác gì pm2 restart, và cách pm2 save cùng pm2 startup đưa app chạy lại sau khi reboot. Đã đo trên Ubuntu 24.04."
+  },
+  "name": "pm2 reload và restart",
+  "title": "pm2 reload hay pm2 restart, và lưu danh sách tiến trình",
+  "problem": "Bạn vừa deploy code mới cho một app Node.js chạy bằng PM2, muốn nó lên mà không rớt request, và vẫn chạy sau khi server khởi động lại.",
+  "summary": "Reload ở chế độ cluster để không rớt request, rồi pm2 save và pm2 startup để app sống qua reboot.",
+  "steps": [
+    {
+      "id": "cluster",
+      "title": "Chạy app ở chế độ cluster",
+      "body": "pm2 reload thay từng instance một, nên luôn còn instance khác trả lời. Điều đó chỉ đúng khi có từ hai instance trở lên ở chế độ cluster: -i đặt số instance, -i max dùng một instance cho mỗi nhân CPU.",
+      "commands": [
+        {
+          "command": "pm2 start api.js -i 2 --name api",
+          "caption": "Chạy hai instance của api.js ở chế độ cluster"
+        },
+        {
+          "command": "pm2 list",
+          "caption": "Cột mode phải là cluster"
+        }
+      ],
+      "output": "│ 0  │ api    │ default     │ N/A     │ cluster │ 2715     │ 0s     │ 0    │ online    │ 0%       │ 56.9mb   │ deploy   │ disabled │\n│ 1  │ api    │ default     │ N/A     │ cluster │ 2725     │ 0s     │ 0    │ online    │ 0%       │ 56.9mb   │ deploy   │ disabled │"
+    },
+    {
+      "id": "reload",
+      "title": "Reload thay vì restart",
+      "body": "restart dừng mọi instance rồi chạy lại; reload chạy một instance mới, đợi nó sẵn sàng, rồi mới dừng một instance cũ. Để thấy khác biệt, chúng tôi gửi 300 request tới app trong lúc mỗi lệnh chạy.",
+      "commands": [
+        {
+          "command": "pm2 reload api",
+          "caption": "Thay từng instance một"
+        },
+        {
+          "command": "pm2 restart api",
+          "caption": "Dừng rồi chạy lại mọi instance"
+        }
+      ],
+      "output": "Use --update-env to update environment variables\n[PM2] Applying action reloadProcessId on app [api](ids: [ 0, 1 ])\n[PM2] [api](0) ✓\n[PM2] [api](1) ✓",
+      "note": "Trong lần chạy của chúng tôi, cả 300 request đều được trả lời khi pm2 reload, và một request lỗi khi pm2 restart. Cùng bài thử với một instance ở chế độ fork thì pm2 reload làm rớt 12 trên 300: ở chế độ fork, reload chính là restart."
+    },
+    {
+      "id": "save",
+      "title": "Lưu danh sách tiến trình",
+      "body": "pm2 save ghi các app đang chạy vào ~/.pm2/dump.pm2. Đó là file PM2 dùng để khôi phục lúc khởi động, nên chạy lại mỗi khi thêm hoặc bớt app.",
+      "commands": [
+        {
+          "command": "pm2 save",
+          "caption": "Lưu danh sách app hiện tại"
+        }
+      ],
+      "output": "[PM2] Saving current process list...\n[PM2] Successfully saved in /home/deploy/.pm2/dump.pm2"
+    },
+    {
+      "id": "startup",
+      "title": "Cho PM2 chạy lúc khởi động",
+      "body": "Chạy bằng user thường, pm2 startup không tự thay đổi gì: nó in ra lệnh tạo unit systemd cho user của bạn. Copy đúng dòng đó, với đường dẫn của bạn, rồi chạy.",
+      "commands": [
+        {
+          "command": "pm2 startup",
+          "caption": "In ra lệnh cần chạy với sudo"
+        },
+        {
+          "command": "sudo env PATH=$PATH:/usr/bin /usr/local/lib/node_modules/pm2/bin/pm2 startup systemd -u deploy --hp /home/deploy",
+          "caption": "Dòng pm2 startup in ra trong bài thử; dòng của bạn sẽ có đường dẫn của bạn"
+        },
+        {
+          "command": "systemctl is-enabled pm2-deploy",
+          "caption": "Xác nhận unit sẽ chạy lúc khởi động"
+        }
+      ],
+      "output": "[PM2] Init System found: systemd\n[PM2] To setup the Startup Script, copy/paste the following command:\nsudo env PATH=$PATH:/usr/bin /usr/local/lib/node_modules/pm2/bin/pm2 startup systemd -u deploy --hp /home/deploy\n…\nCreated symlink /etc/systemd/system/multi-user.target.wants/pm2-deploy.service → /etc/systemd/system/pm2-deploy.service.\nenabled",
+      "note": "Lúc chạy thử, sau khi reboot unit pm2-deploy đã active và cả hai instance api đều chạy lại. User shop, không có unit startup, thì không có app nào chạy lại."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Mong reload giúp được ở chế độ fork",
+      "body": "Chỉ có một instance thì không còn ai trả lời trong lúc nó reload. Hãy dùng chế độ cluster với -i 2 trở lên."
+    },
+    {
+      "title": "Bỏ qua pm2 save",
+      "body": "PM2 khôi phục danh sách đã lưu lần trước, không phải những gì đang chạy. Lúc chạy thử, một app chạy sau lần pm2 save cuối đã biến mất sau reboot; hai instance api đã lưu thì chạy lại."
+    },
+    {
+      "title": "Biến môi trường mới sau khi reload",
+      "body": "Cả hai lệnh đều in \"Use --update-env to update environment variables\": thiếu cờ đó, app giữ nguyên môi trường lúc nó khởi động."
+    }
+  ],
+  "capstio": {
+    "intro": "App PM2 trong Capstio có nút Reload cạnh Restart và Stop. Thử trong bản demo bên dưới, chạy ngay trên trình duyệt với dữ liệu mẫu.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Reload, Restart, Stop",
+        "body": "App PM2 trong danh sách Apps có nút Reload bên cạnh Restart và Stop, và mỗi nút hiện lệnh pm2 nó chạy, kèm nút copy."
+      },
+      {
+        "title": "Vòng lặp restart hiện rõ",
+        "body": "App bị restart liên tục được tô nổi trong danh sách."
+      },
+      {
+        "title": "Log ngay sau khi deploy",
+        "body": "Mở log của app ngay sau khi reload, lọc theo ERROR, WARN và INFO, và tìm với từ khoá được tô sáng."
+      }
+    ],
+    "note": "Capstio dùng PM2 có sẵn trên server và không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "apps"
+  ],
+  "technology": [
+    "pm2Gui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Node.js 18.19.1 và PM2 7.1.4"
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "Giải phóng dung lượng đĩa trên VPS chạy Docker",
+    "description": "Tìm thứ đang chiếm đĩa trên máy chạy Docker bằng docker system df, rồi dọn container và image an toàn, giữ volume, và giới hạn log container. Đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Giải phóng đĩa trên máy Docker",
+  "title": "Giải phóng đĩa trên VPS chạy Docker mà không mất dữ liệu",
+  "problem": "Đĩa trên máy chạy Docker sắp đầy, bạn cần biết thứ gì đang chiếm chỗ trước khi xoá bất cứ thứ gì.",
+  "summary": "Đo image, container, volume và log trước, rồi mới dọn phần an toàn và giới hạn dung lượng log.",
+  "steps": [
+    {
+      "id": "measure",
+      "title": "Xem dung lượng đi đâu",
+      "body": "df cho biết đĩa đầy tới đâu. docker system df chia phần của Docker thành image, container, volume và build cache, cột RECLAIMABLE là phần không còn ai dùng. Thêm -v để xem từng image, container và volume kèm dung lượng.",
+      "commands": [
+        {
+          "command": "df -h /",
+          "caption": "Đĩa gốc đầy bao nhiêu, theo đơn vị dễ đọc"
+        },
+        {
+          "command": "docker system df",
+          "caption": "Dung lượng Docker dùng, theo từng loại"
+        },
+        {
+          "command": "docker system df -v",
+          "caption": "Như trên, liệt kê từng mục"
+        }
+      ],
+      "output": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          86G   32G   55G  37% /\nTYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          4         3         247.1MB   153.2MB (62%)\nContainers      3         2         8.192kB   0B (0%)\nLocal Volumes   3         2         0B        0B\nBuild Cache     0         0         0B        0B"
+    },
+    {
+      "id": "logs",
+      "title": "Kiểm tra file log của container",
+      "body": "Với driver mặc định json-file, mọi dòng container in ra đều nằm trong một file dưới /var/lib/docker/containers, và docker system df không tính phần này. Thư mục đó chỉ root đọc được, nên phần * phải chạy trong shell của root: đó là lý do lệnh được bọc trong sudo sh -c.",
+      "commands": [
+        {
+          "command": "sudo sh -c 'du -sh /var/lib/docker/containers/*/*-json.log'",
+          "caption": "Dung lượng file log của từng container"
+        }
+      ],
+      "output": "8.0K\t/var/lib/docker/containers/33496e9e5988dcd69016b6ebfe81ad305232949a6c295984d5229339790a7991/33496e9e5988dcd69016b6ebfe81ad305232949a6c295984d5229339790a7991-json.log\n4.0K\t/var/lib/docker/containers/619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d/619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d-json.log\n4.0K\t/var/lib/docker/containers/b69900b5b497d32035c70e73add5ef059846f65bc24611c2fa1b85f72de39e07/b69900b5b497d32035c70e73add5ef059846f65bc24611c2fa1b85f72de39e07-json.log"
+    },
+    {
+      "id": "prune",
+      "title": "Xoá container đã dừng và image không dùng",
+      "body": "Cả hai lệnh đều nói sẽ làm gì và hỏi y trước khi xoá. container prune xoá các container đã dừng. image prune -a xoá mọi image không còn container nào dùng, kể cả bản cũ bạn có thể cần để rollback, nên cân nhắc trước khi gõ y.",
+      "commands": [
+        {
+          "command": "docker container prune",
+          "caption": "Xoá container đã dừng, sau khi bạn gõ y"
+        },
+        {
+          "command": "docker image prune -a",
+          "caption": "Xoá mọi image không còn container nào dùng, sau khi bạn gõ y"
+        }
+      ],
+      "output": "WARNING! This will remove all stopped containers.\nAre you sure you want to continue? [y/N] y\nDeleted Containers:\n619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d\n\nTotal reclaimed space: 0B\nWARNING! This will remove all images without at least one container associated to them.\nAre you sure you want to continue? [y/N] y\nDeleted Images:\nuntagged: alpine:3.20\n…\nuntagged: nginx:1.28-alpine\n…\n\nTotal reclaimed space: 30.89MB"
+    },
+    {
+      "id": "volumes",
+      "title": "Xem từng volume một",
+      "body": "Volume chứa dữ liệu: database, file upload. Volume dangling là volume hiện không container nào dùng, không có nghĩa là không ai cần; một stack đang tắt để bảo trì cũng để lại volume dangling. Liệt kê ra, xem từng tên, và chỉ xoá volume bạn nhận ra.",
+      "commands": [
+        {
+          "command": "docker volume ls -f dangling=true",
+          "caption": "Các volume hiện không container nào dùng"
+        },
+        {
+          "command": "docker volume rm orphan-uploads",
+          "caption": "Xoá một volume theo tên; thay bằng tên của bạn"
+        }
+      ],
+      "output": "DRIVER    VOLUME NAME\nlocal     orphan-data\nlocal     orphan-uploads\norphan-uploads"
+    },
+    {
+      "id": "cap-logs",
+      "title": "Giới hạn log container từ nay về sau",
+      "body": "Đặt dung lượng tối đa mỗi file log và số file giữ lại trong /etc/docker/daemon.json, rồi restart Docker. Giới hạn chỉ áp dụng cho container tạo sau đó, nên hãy tạo lại các service.",
+      "file": {
+        "path": "/etc/docker/daemon.json",
+        "content": "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" }\n}"
+      },
+      "commands": [
+        {
+          "command": "sudo systemctl restart docker",
+          "caption": "Nạp cấu hình daemon mới"
+        },
+        {
+          "command": "docker compose up -d --force-recreate",
+          "caption": "Tạo lại container của project để nhận giới hạn mới"
+        },
+        {
+          "command": "docker inspect --format '{{.HostConfig.LogConfig}}' shop-web-1",
+          "caption": "Xem cấu hình log của một container"
+        }
+      ],
+      "output": "{json-file map[max-file:3 max-size:10m]}",
+      "note": "Restart Docker là restart mọi container trên máy. Lúc chạy thử, container không có restart policy đã nằm im sau đó cho tới khi docker compose up -d chạy lại chúng."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Thêm --volumes khi prune",
+      "body": "docker system prune -a --volumes xoá các volume ẩn danh không container nào dùng. Lúc chạy thử, lệnh giữ lại volume có tên nhưng xoá volume ẩn danh mà một service Redis đang dừng đã ghi dữ liệu vào. Hãy xoá volume theo tên."
+    },
+    {
+      "title": "Chạy dấu * ngoài shell của root",
+      "body": "sudo du -sh /var/lib/docker/containers/*/*-json.log báo \"No such file or directory\": shell của bạn tự mở rộng dấu * mà lại không đọc được thư mục đó. Bọc lệnh trong sudo sh -c '…' như ở trên."
+    },
+    {
+      "title": "Nghĩ rằng daemon.json áp dụng cho container cũ",
+      "body": "Giới hạn log chỉ áp dụng cho container tạo sau khi đổi. Container cũ giữ cấu hình cũ cho tới khi được tạo lại."
+    },
+    {
+      "title": "Chỉ nhìn vào Docker",
+      "body": "Nếu docker system df cho thấy ít mà đĩa vẫn đầy, dung lượng nằm ở chỗ khác: log hệ thống, bản sao lưu, hoặc file app ghi ra ngoài volume."
+    }
+  ],
+  "capstio": {
+    "intro": "Capstio coi việc dọn Docker là lệnh nguy hiểm. Bản demo bên dưới cho thấy một lệnh nguy hiểm đòi gõ lại tên host trước khi chạy.",
+    "visual": "danger",
+    "points": [
+      {
+        "title": "Xem trước khi dọn",
+        "body": "Trước khi dọn, Capstio cho biết sẽ lấy lại bao nhiêu dung lượng và không chọn sẵn các volume có dữ liệu."
+      },
+      {
+        "title": "Gõ tên host để xác nhận",
+        "body": "Dọn dẹp được tính là nguy hiểm, nên chỉ chạy sau khi bạn gõ lại tên host."
+      },
+      {
+        "title": "Cảnh báo đĩa khi app đang mở",
+        "body": "Capstio gửi thông báo macOS khi dung lượng đĩa vượt ngưỡng bạn đặt."
+      }
+    ],
+    "note": "Cảnh báo đĩa là thông báo macOS và chỉ chạy khi Capstio đang mở. Đây không phải giám sát 24/7."
+  },
+  "features": [
+    "docker",
+    "alerts"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Docker Engine 29.1.3 và Docker Compose 2.40.3 từ kho Ubuntu"
+  }
+}
