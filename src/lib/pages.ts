@@ -31,7 +31,7 @@ export const sitePages: readonly SitePage[] = [
   { path: solutionHref.startupOps, kind: "soon" },
   ...technologyKeys.map((key): SitePage => ({ path: technologyHref[key], kind: "page" })),
   { path: "/insights", kind: "soon" },
-  { path: "/about", kind: "soon" },
+  { path: "/about", kind: "page" },
   { path: "/brand", kind: "soon" },
   { path: "/privacy", kind: "soon" },
   { path: "/terms", kind: "soon" },
