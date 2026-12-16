@@ -1,5 +1,6 @@
 import "server-only";
 import type { Locale } from "./i18n";
+import type { GuideSlug } from "./site-nav";
 
 const dictionaries = {
   vi: () => import("../dictionaries/vi.json").then((m) => m.default),
@@ -91,6 +92,10 @@ const loaders = {
     () => import("../dictionaries/pages/about.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/about.en.json").then((m) => m.default),
   ),
+  guides: page(
+    () => import("../dictionaries/pages/guides.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides.en.json").then((m) => m.default),
+  ),
 };
 
 export type PageCopyId = keyof typeof loaders;
@@ -106,4 +111,66 @@ export function getPageCopy<P extends PageCopyId>(
   id: P,
 ): Promise<PageCopy<P>> {
   return pageCopies[id][locale]();
+}
+
+// Copy of one task guide: src/dictionaries/pages/guides/<slug>.<locale>.json,
+// one pair of files per guide so each can be written and reviewed on its own.
+// getGuideCopy indexes this map with every slug in lib/site-nav, so a guide
+// without copy fails to typecheck; the shape each guide must have is checked
+// where it is rendered.
+const guideLoaders = {
+  "restart-docker-compose-service": page(
+    () => import("../dictionaries/pages/guides/restart-docker-compose-service.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/restart-docker-compose-service.en.json").then((m) => m.default),
+  ),
+  "update-docker-compose-image": page(
+    () => import("../dictionaries/pages/guides/update-docker-compose-image.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/update-docker-compose-image.en.json").then((m) => m.default),
+  ),
+  "free-disk-space-docker": page(
+    () => import("../dictionaries/pages/guides/free-disk-space-docker.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/free-disk-space-docker.en.json").then((m) => m.default),
+  ),
+  "view-docker-compose-logs": page(
+    () => import("../dictionaries/pages/guides/view-docker-compose-logs.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/view-docker-compose-logs.en.json").then((m) => m.default),
+  ),
+  "pm2-logs-across-servers": page(
+    () => import("../dictionaries/pages/guides/pm2-logs-across-servers.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/pm2-logs-across-servers.en.json").then((m) => m.default),
+  ),
+  "pm2-reload-without-downtime": page(
+    () => import("../dictionaries/pages/guides/pm2-reload-without-downtime.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/pm2-reload-without-downtime.en.json").then((m) => m.default),
+  ),
+  "systemd-service-failed": page(
+    () => import("../dictionaries/pages/guides/systemd-service-failed.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/systemd-service-failed.en.json").then((m) => m.default),
+  ),
+  "create-systemd-service": page(
+    () => import("../dictionaries/pages/guides/create-systemd-service.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/create-systemd-service.en.json").then((m) => m.default),
+  ),
+  "edit-nginx-config-safely": page(
+    () => import("../dictionaries/pages/guides/edit-nginx-config-safely.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/edit-nginx-config-safely.en.json").then((m) => m.default),
+  ),
+  "edit-env-file-on-server": page(
+    () => import("../dictionaries/pages/guides/edit-env-file-on-server.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/edit-env-file-on-server.en.json").then((m) => m.default),
+  ),
+  "disable-ssh-password-login": page(
+    () => import("../dictionaries/pages/guides/disable-ssh-password-login.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/disable-ssh-password-login.en.json").then((m) => m.default),
+  ),
+  "find-ssl-expiry-date": page(
+    () => import("../dictionaries/pages/guides/find-ssl-expiry-date.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/guides/find-ssl-expiry-date.en.json").then((m) => m.default),
+  ),
+};
+
+export type GuideCopyFile = Awaited<ReturnType<(typeof guideLoaders)[GuideSlug]["vi"]>>;
+
+export function getGuideCopy(locale: Locale, slug: GuideSlug): Promise<GuideCopyFile> {
+  return guideLoaders[slug][locale]();
 }

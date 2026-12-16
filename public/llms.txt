@@ -51,4 +51,17 @@ Key facts:
 - [FAQ](https://capstio.app/faq): setup, servers, alerts, AI, privacy and teams.
 - [Release notes](https://capstio.app/release-notes): the latest release.
 - [Get started](https://capstio.app/download): requirements, supported distributions and first steps.
+- [Guides](https://capstio.app/guides): twelve task guides, each with the shell commands first (tested on Ubuntu 24.04) and then the same task in Capstio, at /guides/<slug>:
+  - [Restart one Docker Compose service](https://capstio.app/guides/restart-docker-compose-service)
+  - [Update a Docker Compose image and roll back](https://capstio.app/guides/update-docker-compose-image)
+  - [Free disk space on a Docker VPS](https://capstio.app/guides/free-disk-space-docker)
+  - [View Docker Compose logs](https://capstio.app/guides/view-docker-compose-logs)
+  - [Read PM2 logs for every user on a server](https://capstio.app/guides/pm2-logs-across-servers)
+  - [pm2 reload vs pm2 restart](https://capstio.app/guides/pm2-reload-without-downtime)
+  - [Find why a systemd service failed](https://capstio.app/guides/systemd-service-failed)
+  - [Create a systemd service for a Node.js or Python worker](https://capstio.app/guides/create-systemd-service)
+  - [Edit Nginx config safely](https://capstio.app/guides/edit-nginx-config-safely)
+  - [Edit a .env file on a server](https://capstio.app/guides/edit-env-file-on-server)
+  - [Disable SSH password login](https://capstio.app/guides/disable-ssh-password-login)
+  - [Check when an SSL certificate expires](https://capstio.app/guides/find-ssl-expiry-date)
 - [Download](https://github.com/Capstio/Capstio_Release/releases/latest): the latest DMG on GitHub Releases.

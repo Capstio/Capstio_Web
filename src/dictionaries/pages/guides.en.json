@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Server guides: Docker Compose, PM2, systemd, Nginx and SSH",
+    "description": "Twelve task guides for running a VPS: the shell commands with what each flag does, the common mistakes, then the same task in Capstio. Every command run on Ubuntu 24.04."
+  },
+  "title": "Guides",
+  "heading": "Server tasks, command first",
+  "intro": "Each guide solves one task on an Ubuntu VPS: the shell commands and what their flags do, the mistakes that catch people out, then the same task in Capstio. The commands work without Capstio, and every one of them was run on Ubuntu 24.04 before it was published.",
+  "groups": [
+    {
+      "id": "docker",
+      "title": "Docker",
+      "guides": [
+        "restart-docker-compose-service",
+        "update-docker-compose-image",
+        "view-docker-compose-logs",
+        "free-disk-space-docker"
+      ]
+    },
+    {
+      "id": "pm2",
+      "title": "PM2",
+      "guides": [
+        "pm2-logs-across-servers",
+        "pm2-reload-without-downtime"
+      ]
+    },
+    {
+      "id": "systemd",
+      "title": "systemd",
+      "guides": [
+        "systemd-service-failed",
+        "create-systemd-service"
+      ]
+    },
+    {
+      "id": "config",
+      "title": "Config files",
+      "guides": [
+        "edit-nginx-config-safely",
+        "edit-env-file-on-server"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "SSH and SSL",
+      "guides": [
+        "disable-ssh-password-login",
+        "find-ssl-expiry-date"
+      ]
+    }
+  ],
+  "labels": {
+    "step": "Step {n}: {title}",
+    "output": "Output from the test run",
+    "note": "Note:",
+    "mistakes": "Common mistakes",
+    "capstio": "The same task in Capstio",
+    "related": "Related pages",
+    "more": "Read more",
+    "read": "Read the guide",
+    "testedLabel": "Test date",
+    "tested": "Commands tested on {date} on {system}."
+  },
+  "soon": {
+    "title": "0.1.0 is not out yet",
+    "body": "The commands on this page work today on any server. The Capstio part describes the app as designed; there is no build to install yet, and the release notes page says when there is one.",
+    "cta": "Open the release notes"
+  }
+}

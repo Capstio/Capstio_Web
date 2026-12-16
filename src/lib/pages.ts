@@ -4,6 +4,9 @@ import type { Locale } from "./i18n";
 import {
   featureHref,
   featureKeys,
+  guideHref,
+  guideSlugs,
+  guidesHref,
   solutionHref,
   technologyHref,
   technologyKeys,
@@ -36,6 +39,8 @@ export const sitePages: readonly SitePage[] = [
   { path: solutionHref.indie, kind: "page" },
   { path: solutionHref.startupOps, kind: "page" },
   ...technologyKeys.map((key): SitePage => ({ path: technologyHref[key], kind: "page" })),
+  { path: guidesHref, kind: "page" },
+  ...guideSlugs.map((slug): SitePage => ({ path: guideHref(slug), kind: "page" })),
   { path: insightsPath, kind: "page" },
   ...insightSlugs().map(
     (slug): SitePage => ({ path: insightHref(slug), kind: "page", locales: insightLocales(slug) }),

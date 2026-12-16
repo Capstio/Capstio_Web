@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "title": "Hướng dẫn vận hành server: Docker Compose, PM2, systemd, Nginx và SSH",
+    "description": "Mười hai bài hướng dẫn từng việc khi vận hành VPS: lệnh shell kèm ý nghĩa từng cờ, các lỗi hay gặp, rồi cùng việc đó trong Capstio. Mọi lệnh đã chạy thử trên Ubuntu 24.04."
+  },
+  "title": "Hướng dẫn",
+  "heading": "Việc trên server, lệnh trước tiên",
+  "intro": "Mỗi bài giải quyết một việc trên VPS Ubuntu: lệnh shell và ý nghĩa các cờ, những lỗi hay mắc, rồi cùng việc đó trong Capstio. Các lệnh dùng được cả khi không có Capstio, và lệnh nào cũng đã được chạy thử trên Ubuntu 24.04 trước khi đăng.",
+  "groups": [
+    {
+      "id": "docker",
+      "title": "Docker",
+      "guides": [
+        "restart-docker-compose-service",
+        "update-docker-compose-image",
+        "view-docker-compose-logs",
+        "free-disk-space-docker"
+      ]
+    },
+    {
+      "id": "pm2",
+      "title": "PM2",
+      "guides": [
+        "pm2-logs-across-servers",
+        "pm2-reload-without-downtime"
+      ]
+    },
+    {
+      "id": "systemd",
+      "title": "systemd",
+      "guides": [
+        "systemd-service-failed",
+        "create-systemd-service"
+      ]
+    },
+    {
+      "id": "config",
+      "title": "File cấu hình",
+      "guides": [
+        "edit-nginx-config-safely",
+        "edit-env-file-on-server"
+      ]
+    },
+    {
+      "id": "security",
+      "title": "SSH và SSL",
+      "guides": [
+        "disable-ssh-password-login",
+        "find-ssl-expiry-date"
+      ]
+    }
+  ],
+  "labels": {
+    "step": "Bước {n}: {title}",
+    "output": "Output từ lần chạy thử",
+    "note": "Lưu ý:",
+    "mistakes": "Lỗi hay gặp",
+    "capstio": "Cùng việc đó trong Capstio",
+    "related": "Trang liên quan",
+    "more": "Xem thêm",
+    "read": "Đọc hướng dẫn",
+    "testedLabel": "Ngày chạy thử",
+    "tested": "Các lệnh đã chạy thử ngày {date} trên {system}."
+  },
+  "soon": {
+    "title": "0.1.0 chưa ra mắt",
+    "body": "Các lệnh trên trang này dùng được ngay hôm nay trên mọi server. Phần Capstio mô tả app theo thiết kế; hiện chưa có bản cài nào, và trang ghi chú phát hành sẽ báo khi có.",
+    "cta": "Mở ghi chú phát hành"
+  }
+}
