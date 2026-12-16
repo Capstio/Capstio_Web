@@ -45,8 +45,7 @@ export const topLinkHref = {
 } as const;
 
 // Plain links of the header after the Features and Solutions menus, in order.
-// Insights stays out of the header until it has posts (it is in the footer).
-export const headerLinkIds = ["compare", "pricing", "releaseNotes"] as const;
+export const headerLinkIds = ["compare", "insights", "pricing", "releaseNotes"] as const;
 
 // Builds are published as GitHub releases of this repository; the download
 // link always opens the newest one.
