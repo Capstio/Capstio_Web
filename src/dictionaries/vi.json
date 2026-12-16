@@ -119,9 +119,9 @@
       "tabsLabel": "Dùng thử app",
       "tabs": { "apps": "Apps", "config": "Sửa config an toàn", "fleet": "Toàn bộ VPS" },
       "announcement": {
-        "label": "Đã có bảng giá: {price} USD một năm, dùng thử miễn phí {days} ngày",
+        "label": "Mới: gói Miễn phí, không cần tài khoản, không giới hạn thời gian",
         "command": "capstio pricing",
-        "output": "{price}$/năm · thử {days} ngày"
+        "output": "miễn phí · pro {pro} USD một lần · team {team} USD/tháng"
       },
       "videoAlt": "Capstio trên Mac: các app Docker Compose, PM2 và systemd của một server trong cùng một danh sách"
     },
@@ -393,21 +393,31 @@
     },
     "pricing": {
       "overline": "Bảng giá",
-      "title": "Giá đơn giản. Dùng thử miễn phí 14 ngày.",
-      "subtitle": "Gói nào cũng bắt đầu bằng 14 ngày dùng thử, mở đủ mọi tính năng. Giá tính bằng USD.",
-      "cta": "Dùng thử miễn phí 14 ngày",
+      "title": "Bắt đầu miễn phí. {pro} USD để sở hữu Pro.",
+      "subtitle": "Gói Miễn phí chạy một server, không cần tài khoản, không giới hạn thời gian. Pro trả một lần {pro} USD. Nhóm {team} USD mỗi người mỗi tháng, hoặc {teamYearly} USD mỗi người mỗi năm. Giá tính bằng USD.",
       "plans": {
-        "personal": {
-          "name": "Cá nhân",
-          "period": "mỗi năm",
-          "description": "Một năm sử dụng cho một người, trên Mac của mình.",
-          "features": ["Không giới hạn host", "Apps, Docker, terminal và SFTP", "Sửa config an toàn, có sao lưu", "24 recipe, cảnh báo và AI", "Dùng cho mục đích thương mại"]
+        "free": {
+          "name": "Miễn phí",
+          "period": "vĩnh viễn",
+          "description": "Một server hoạt động, không cần tài khoản, không giới hạn thời gian.",
+          "cta": "Tải cho Mac",
+          "features": ["Terminal, SFTP, xem đội máy và giám sát", "Apps: xem, log, khởi động lại", "Sửa config an toàn với sao lưu, diff và khôi phục", "Lệnh shell tương đương trên mọi nút", "Recipe an toàn có sẵn và wizard bảo mật VPS mới", "Xem cơ sở dữ liệu ở chế độ chỉ đọc", "Dùng cho mục đích thương mại"]
+        },
+        "pro": {
+          "name": "Pro",
+          "period": "trả một lần",
+          "description": "Mọi thứ của gói Miễn phí, cho mọi server bạn chạy. Trả một lần, kích hoạt qua email.",
+          "cta": "Tải cho Mac",
+          "features": ["Không giới hạn server", "Recipe tự tạo, chạy nhiều host, chạy theo lịch; đồng bộ Git", "Ghi vào cơ sở dữ liệu và deploy từ template", "Cập nhật image có rollback", "Quản lý người dùng trên VPS, ghi phiên, kiểm tra mạng", "AI với key của bạn, cảnh báo khi app đang mở", "Sao lưu theo lịch tới S3-compatible của bạn", "Menu bar"]
         },
         "team": {
           "name": "Nhóm",
           "period": "mỗi người / tháng",
-          "description": "Cho đội dùng chung server, SSH key và recipe.",
-          "features": ["Mọi tính năng của gói Cá nhân", "Vault nhóm mã hoá đầu-cuối", "Vai trò Owner, Admin, Operator, Viewer", "Nhật ký thao tác chung, xuất CSV", "Cảnh báo qua Slack và webhook", "Recipe dùng chung qua Git"]
+          "yearlyPeriod": "mỗi người / năm",
+          "priceSeparator": "hoặc",
+          "comingSoon": "Sắp ra mắt",
+          "description": "Mọi thứ của gói Pro cho từng thành viên, cộng vault dùng chung.",
+          "features": ["Vault nhóm mã hoá đầu-cuối", "Vai trò Owner, Admin, Operator, Viewer", "Nhật ký thao tác chung, xuất CSV", "Cảnh báo qua Slack và webhook", "Recipe dùng chung qua Git"]
         }
       }
     },
@@ -425,7 +435,7 @@
         },
         {
           "question": "Tôi có cần tài khoản không?",
-          "answer": "Không. Mọi tính năng cục bộ đều dùng được mà không cần tài khoản. Tài khoản chỉ cần cho làm việc nhóm và đồng bộ, đăng nhập bằng Google hoặc mã gửi qua email."
+          "answer": "Không cần tài khoản cho các tính năng cục bộ. Tài khoản cần cho dùng thử Pro, cho việc kích hoạt Pro, và cho làm việc nhóm cùng đồng bộ; bạn đăng nhập bằng Google hoặc mã gửi qua email."
         },
         {
           "question": "Capstio hỗ trợ những bản Linux nào?",

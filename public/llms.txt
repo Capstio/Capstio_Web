@@ -7,7 +7,7 @@ Key facts:
 - Platform: macOS 15 or later, Apple Silicon first. No Windows, Linux or iOS version.
 - Current version: 0.1.0 (early release).
 - Connection: standard SSH only. Nothing is installed on the VPS and there is no relay server between the Mac and the VPS. Some features rely on Docker, PM2 or systemd already being on the server.
-- Local-first: every local feature works without an account. An account is only needed for team features and sync (sign-in with Google or an emailed code).
+- Local-first: every local feature works without an account. An account is needed for the Pro trial, for Pro activation, and for team features and sync (sign-in with Google or an emailed code).
 - Keys and data: passwords and private keys stay in the macOS Keychain. Terminal output, logs, metrics and file contents are never sent to Capstio servers.
 - Languages: Vietnamese and English.
 - Supported servers: Ubuntu 22.04 and 24.04 and Debian 12 first, then Rocky Linux 9 and AlmaLinux 9. CentOS 7 and Alpine have limited support.
@@ -30,16 +30,18 @@ Key facts:
 
 ## Pricing
 
-- Personal: 29 USD for one year of use by one person.
-- Team: 8 USD per person per month.
-- Both start with a 14-day free trial.
+- Free: 0 USD. No account and no time limit. One active server; other saved hosts stay in the list but are locked, and the active server can be switched once every 7 days. Commercial use is allowed.
+- Pro: 49 USD, paid once, activated by email, for up to 2 Macs, and includes 1 year of updates. Everything in Free, plus unlimited servers; custom, multi-host and scheduled recipes with Git sync; database writes; deploy from templates; image updates with rollback; VPS user management; session recording; network tests; AI with your own key; alerts while the app is open; scheduled backups to your own S3-compatible storage; and the menu bar app.
+- Update renewal: 25 USD a year, optional. Without renewal the app keeps working with the version you have.
+- Team: 8 USD per person per month, or 80 USD per person per year. Everything in Pro for every member, plus the end-to-end encrypted team vault, roles, a shared audit log, Slack and webhook alerts, and shared Git recipes. Team is not on sale yet.
+- Trial: a 14-day Pro trial, no card, once per email. It starts on your first Pro action — a server beyond the Free plan's one, or a Pro feature — not when you install the app, and it needs a Capstio account. When it ends, the app goes back to Free; no data is deleted or lost, and as on any Free plan one server stays active and the other saved hosts are locked.
 
 ## Links
 
 - [Home (English)](https://capstio.app/): product overview with an interactive demo of the app and the product film.
 - [Trang chủ (Tiếng Việt)](https://capstio.app/vi): the same page in Vietnamese.
 - [Features](https://capstio.app/features): overview and one page per feature (Apps, Docker, Safe config, Terminal, Recipes, Alerts, SSH security, Tunnels, AI, Teams) at /features/<feature>.
-- [Pricing](https://capstio.app/pricing): Personal and Team plans and the 14-day trial.
+- [Pricing](https://capstio.app/pricing): Free, Pro and Team plans, the 14-day Pro trial and the optional update renewal.
 - [Security](https://capstio.app/security): design principles, what leaves your Mac, and the team vault.
 - [Compare](https://capstio.app/compare): Capstio next to a plain terminal and web dashboards.
 - [FAQ](https://capstio.app/faq): setup, servers, alerts, AI, privacy and teams.

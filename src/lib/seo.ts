@@ -1,11 +1,30 @@
 import type { Metadata } from "next";
 import { getDictionary } from "./dictionaries";
 import { defaultLocale, localizePath, locales, type Locale } from "./i18n";
-import { currency, planIds, plans, type PlanId } from "./pricing";
+import { currency, plans, proPrice, type PlanId } from "./pricing";
 import { downloadHref } from "./site-nav";
 
 // Plan names as search engines see them (the same in every language).
-const planNames: Record<PlanId, string> = { personal: "Personal", team: "Team" };
+const planNames: Record<PlanId, string> = { free: "Free", pro: "Pro", team: "Team" };
+
+// Pro is sold once, so it has no billing period or priceSpecification: an
+// ISO duration there would tell search engines this is an annual subscription.
+// Its updates window is stated in the visible description instead.
+// Team carries both its monthly and yearly price. The annotation is required:
+// without it `plan` widens to string and planNames[row.plan] fails under strict.
+type OfferRow = { plan: PlanId; price: number; period: string | null; availability?: string };
+const notOnSale = "https://schema.org/PreOrder";
+const offerRows: OfferRow[] = [
+  { plan: "free", price: plans.free.price, period: plans.free.period },
+  { plan: "pro", price: proPrice, period: null },
+  { plan: "team", price: plans.team.price, period: plans.team.period, availability: notOnSale },
+  {
+    plan: "team",
+    price: plans.team.yearlyPrice,
+    period: plans.team.yearlyPeriod,
+    availability: notOnSale,
+  },
+];
 
 export const siteUrl = "https://capstio.app";
 export const siteName = "Capstio";
@@ -124,7 +143,8 @@ export function softwareApplicationJsonLd(
     description,
     imageAlt,
     planDescriptions,
-    offersUrl = `${absoluteUrl(lang, "/")}#pricing`,
+    // Offers are shown on /pricing, so that is where they point by default.
+    offersUrl = absoluteUrl(lang, "/pricing"),
   }: {
     description: string;
     imageAlt: string;
@@ -149,18 +169,21 @@ export function softwareApplicationJsonLd(
     },
     inLanguage: [...locales],
     publisher: { "@id": organizationId },
-    offers: planIds.map((id) => ({
+    offers: offerRows.map((row) => ({
       "@type": "Offer",
-      name: planNames[id],
-      description: planDescriptions[id],
-      price: String(plans[id].price),
+      name: planNames[row.plan],
+      description: planDescriptions[row.plan],
+      price: String(row.price),
       priceCurrency: currency,
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: String(plans[id].price),
-        priceCurrency: currency,
-        billingDuration: plans[id].period,
-      },
+      ...(row.period !== null && {
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price: String(row.price),
+          priceCurrency: currency,
+          billingDuration: row.period,
+        },
+      }),
+      ...(row.availability !== undefined && { availability: row.availability }),
       url: offersUrl,
     })),
   };

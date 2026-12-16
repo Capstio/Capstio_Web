@@ -91,7 +91,8 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
               meta.description,
               home.hero.videoAlt,
               {
-                personal: home.pricing.plans.personal.description,
+                free: home.pricing.plans.free.description,
+                pro: home.pricing.plans.pro.description,
                 team: home.pricing.plans.team.description,
               },
               // The plans are shown on /pricing, not on the home page.

@@ -1,43 +1,66 @@
 {
   "meta": {
     "title": "Bảng giá",
-    "description": "Giá Capstio: gói Cá nhân {personal} USD mỗi năm, gói Nhóm {team} USD mỗi người mỗi tháng. Gói nào cũng có {days} ngày dùng thử, mở đủ mọi tính năng."
+    "description": "Giá Capstio: gói Miễn phí {free} USD với một server hoạt động; Pro {pro} USD trả một lần; Nhóm {team} USD mỗi người mỗi tháng hoặc {teamYearly} USD mỗi người mỗi năm. Dùng thử Pro {days} ngày, bắt đầu từ thao tác Pro đầu tiên."
   },
   "title": "Bảng giá Capstio",
-  "intro": "Hai gói, giá tính bằng USD: Cá nhân {personal} USD mỗi năm, Nhóm {team} USD mỗi người mỗi tháng. Gói nào cũng bắt đầu bằng {days} ngày dùng thử, mở đủ mọi tính năng.",
-  "includes": {
-    "title": "Gói nào cũng có",
-    "intro": "Mọi tính năng của gói Cá nhân đều có trong gói Nhóm. Gói Nhóm thêm phần làm việc chung: vault mã hoá đầu-cuối, vai trò, nhật ký thao tác và recipe dùng chung.",
-    "trial": "{days} ngày dùng thử, mở đủ mọi tính năng",
-    "allFeatures": "Xem tất cả tính năng"
+  "intro": "Ba gói, giá tính bằng USD. Gói Miễn phí {free} USD, không cần tài khoản. Pro {pro} USD trả một lần, kèm {updatesYears} năm cập nhật. Nhóm {team} USD mỗi người mỗi tháng, hoặc {teamYearly} USD mỗi người mỗi năm, và chưa mở bán.",
+  "comparison": {
+    "title": "Ba gói Miễn phí, Pro và Nhóm",
+    "intro": "Mỗi gói gồm những gì. Gói Nhóm chưa mở bán.",
+    "allFeatures": "Xem tất cả tính năng",
+    "included": "Có",
+    "notIncluded": "Không có",
+    "columns": { "feature": "Tính năng", "free": "Miễn phí", "pro": "Pro", "team": "Nhóm" },
+    "rows": [
+      { "label": "Giá", "free": "{free} USD, vĩnh viễn", "pro": "{pro} USD trả một lần", "team": "{team} USD mỗi người / tháng hoặc {teamYearly} USD mỗi người / năm" },
+      { "label": "Server", "free": "{activeServers} server hoạt động; các host đã lưu khác bị khoá", "pro": "Không giới hạn", "team": "Không giới hạn" },
+      { "label": "Tài khoản", "free": "Không cần", "pro": "Cần để kích hoạt", "team": "Cần" },
+      { "label": "Terminal, SFTP, xem đội máy và giám sát", "free": true, "pro": true, "team": true },
+      { "label": "Apps: xem, log, khởi động lại", "free": true, "pro": true, "team": true },
+      { "label": "Sửa config an toàn với sao lưu, diff và khôi phục", "free": true, "pro": true, "team": true },
+      { "label": "Lệnh shell trên mọi nút, recipe an toàn, wizard bảo mật VPS", "free": true, "pro": true, "team": true },
+      { "label": "Xem cơ sở dữ liệu chỉ đọc", "free": true, "pro": true, "team": true },
+      { "label": "Ghi vào cơ sở dữ liệu", "free": false, "pro": true, "team": true },
+      { "label": "Recipe tự tạo, nhiều host, theo lịch; đồng bộ Git", "free": false, "pro": true, "team": true },
+      { "label": "Deploy từ template, cập nhật image có rollback", "free": false, "pro": true, "team": true },
+      { "label": "Quản lý người dùng VPS, ghi phiên, kiểm tra mạng", "free": false, "pro": true, "team": true },
+      { "label": "AI với key của bạn, cảnh báo khi app đang mở", "free": false, "pro": true, "team": true },
+      { "label": "Sao lưu theo lịch tới S3-compatible của bạn, menu bar", "free": false, "pro": true, "team": true },
+      { "label": "Vault nhóm, vai trò, nhật ký chung, cảnh báo Slack và webhook, recipe chung qua Git", "free": false, "pro": false, "team": true },
+      { "label": "Dùng cho mục đích thương mại", "free": true, "pro": true, "team": true },
+      { "label": "Dùng thử", "free": "Không cần", "pro": "Dùng thử {days} ngày, mỗi email một lần", "team": "Chưa mở bán" }
+    ]
+  },
+  "trial": {
+    "title": "Dùng thử Pro {days} ngày",
+    "items": [
+      "Bắt đầu từ thao tác Pro đầu tiên — thêm một server ngoài gói Miễn phí, hoặc mở một tính năng của Pro — không phải khi cài app. Đổi server đang hoạt động trong gói Miễn phí không làm bắt đầu dùng thử.",
+      "Không cần thẻ, mỗi email một lần, và cần tài khoản Capstio (Google hoặc mã qua email).",
+      "Hết hạn, Capstio quay về gói Miễn phí. Không xoá hay mất dữ liệu, nhưng như mọi gói Miễn phí, một server vẫn hoạt động và các host đã lưu khác bị khoá cho tới khi bạn mua Pro."
+    ]
+  },
+  "renewal": {
+    "title": "Cập nhật sau {updatesYears} năm",
+    "body": "{renewal} USD mỗi năm, không bắt buộc. Thêm một năm cập nhật cho Pro. Không gia hạn thì app vẫn chạy với bản bạn đang có."
+  },
+  "founding": {
+    "badge": "Ưu đãi founding",
+    "note": "{founding} USD thay vì {proBase} USD, kèm {foundingUpdatesYears} năm cập nhật",
+    "regularPrice": "Giá thường",
+    "title": "Ưu đãi founding",
+    "body": "{founding} USD cho Pro thay vì {proBase} USD, kèm {foundingUpdatesYears} năm cập nhật, dành cho {foundingBuyers} người mua đầu tiên hoặc {foundingMonths} tháng đầu sau khi ra mắt."
   },
   "questions": {
     "title": "Câu hỏi về giá",
     "items": [
-      {
-        "question": "Thời gian dùng thử là bao lâu?",
-        "answer": "{days} ngày, với mọi tính năng đều mở. Gói Cá nhân và gói Nhóm đều bắt đầu bằng thời gian dùng thử này."
-      },
-      {
-        "question": "Hết thời gian dùng thử thì sao?",
-        "answer": "Để tiếp tục dùng Capstio, bạn chọn một gói: Cá nhân {personal} USD mỗi năm, hoặc Nhóm {team} USD mỗi người mỗi tháng."
-      },
-      {
-        "question": "Tôi có được dùng Capstio cho công việc thương mại không?",
-        "answer": "Có. Gói Cá nhân đã gồm quyền dùng cho mục đích thương mại, và gói Nhóm có mọi thứ của gói Cá nhân."
-      },
-      {
-        "question": "Nên chọn gói Cá nhân hay gói Nhóm?",
-        "answer": "Gói Cá nhân là một năm sử dụng cho một người, trên Mac của mình. Gói Nhóm dành cho đội dùng chung server, SSH key và recipe: thêm vault nhóm mã hoá đầu-cuối, vai trò Owner, Admin, Operator, Viewer, nhật ký thao tác chung xuất được CSV, cảnh báo qua Slack và webhook, và recipe dùng chung qua Git."
-      },
-      {
-        "question": "Có giới hạn số host không?",
-        "answer": "Không. Gói nào cũng không giới hạn số host."
-      },
-      {
-        "question": "Giá gói Nhóm tính thế nào?",
-        "answer": "{team} USD cho mỗi người trong nhóm, mỗi tháng. Giá tính bằng USD."
-      }
+      { "question": "Có gói miễn phí không?", "answer": "Có. Gói Miễn phí không mất phí, không cần tài khoản và không giới hạn thời gian. Gói chạy một server hoạt động; các host đã lưu khác vẫn nằm trong danh sách nhưng bị khoá, và bạn đổi server hoạt động tối đa một lần mỗi {switchDays} ngày. Được dùng cho mục đích thương mại." },
+      { "question": "Dùng thử Pro bao lâu?", "answer": "{days} ngày, mỗi email một lần, không cần thẻ. Bắt đầu từ thao tác Pro đầu tiên — thêm một server ngoài gói Miễn phí, hoặc mở một tính năng của Pro — không phải khi cài app, và cần tài khoản Capstio." },
+      { "question": "Hết thời gian dùng thử thì sao?", "answer": "Capstio quay về gói Miễn phí. Không xoá hay mất dữ liệu, nhưng như mọi gói Miễn phí, một server vẫn hoạt động và các host đã lưu khác bị khoá; các tính năng Pro ngừng hoạt động cho tới khi bạn mua Pro." },
+      { "question": "Gói Pro giá bao nhiêu?", "answer": "Pro {pro} USD, trả một lần, kích hoạt qua email, dùng được trên tối đa {macs} máy Mac, kèm {updatesYears} năm cập nhật. Thêm một năm cập nhật giá {renewal} USD và không bắt buộc; không gia hạn thì app vẫn chạy với bản bạn đang có." },
+      { "question": "Giá gói Nhóm tính thế nào?", "answer": "{team} USD mỗi người mỗi tháng, hoặc {teamYearly} USD mỗi người mỗi năm. Gói Nhóm chưa mở bán." },
+      { "question": "Có giới hạn số server không?", "answer": "Gói Miễn phí chạy một server hoạt động tại một thời điểm. Pro và Nhóm không giới hạn." },
+      { "question": "Tôi có được dùng Capstio cho công việc thương mại không?", "answer": "Có. Được dùng cho mục đích thương mại trên cả Miễn phí, Pro và Nhóm." }
     ]
   }
 }
