@@ -14,9 +14,9 @@ Next ở đây khác bản cũ; tài liệu tham chiếu nằm trong `node_modul
 
 | # | Việc | Vì sao không giao được |
 |---|---|---|
-| A1 | Chốt domain: `capstio.com` (đang có DNS, app trỏ vào) hay `capstio.app` (web đang khai báo) | Quyết định sở hữu tài sản |
+| A1 | ~~Chốt domain~~ **Đã chốt 16/12/2026:** `capstio.app` cho cả web, app (Sparkle feed, link pháp lý) và email. Còn phải trỏ DNS, đặt MX cho email `@capstio.app` và host `/appcast.xml`, `/downloads/` | Quyết định sở hữu tài sản |
 | A2 | Publish release `0.1.0` lên `Capstio/Capstio_Release` kèm DMG đã notarize | Quyền ghi repo + chịu trách nhiệm phát hành |
-| A3 | ~~Chốt giá~~ **Đã chốt:** $49 mua một lần, kèm một năm cập nhật, gia hạn cập nhật $25/năm. Team $8/người/tháng | Đã xong trong web (`lib/pricing.ts`) |
+| A3 | ~~Chốt giá~~ **Đã chốt:** Free (1 server, không cần tài khoản); Pro $49 mua một lần kèm một năm cập nhật, gia hạn $25/năm; Team $8/người/tháng hoặc $80/người/năm; dùng thử Pro 14 ngày | Đã xong trong web (`lib/pricing.ts`, PR #28) |
 | A4 | Duyệt privacy policy + terms (luật sư), rồi cho phép bỏ `noindex` | Trách nhiệm pháp lý |
 | A4b | Chốt chủ thể phát hành đứng tên sản phẩm (Capstio đã tách khỏi Tekmium Solutions): tên pháp lý, tài khoản Apple Developer mới, nhãn hiệu, tên miền | Danh tính pháp lý, chữ ký và notarize |
 | A5 | Mở tài khoản merchant (Polar), refund policy, email hỗ trợ | Danh tính pháp nhân, thanh toán |
