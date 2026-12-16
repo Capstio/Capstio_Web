@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Thay Termius trên Mac: so sánh với Capstio",
+    "description": "Termius và Capstio đặt cạnh nhau: nền tảng, giá và phạm vi của mỗi app theo trang của hãng ngày 30/11/2026, cùng khi nào app nào hợp hơn."
+  },
+  "title": "Capstio thay cho Termius",
+  "intro": "Cứ dùng Termius nếu bạn kết nối từ Windows, Linux, iPhone hoặc Android ngoài Mac, hoặc nhóm bạn đã chia sẻ host trong vault của nó. Thử Capstio nếu bạn làm việc trên Mac và cần nhiều hơn một terminal: app Docker Compose, PM2 và systemd trong một danh sách, sửa cấu hình an toàn, và Pro trả một lần thay vì thuê bao. Capstio chưa phát hành.",
+  "competitor": {
+    "platforms": "Mac, Windows, Linux, iOS, Android",
+    "price": "Thuê bao",
+    "covers": "SSH, SFTP, snippet, port forwarding, vault cho nhóm"
+  },
+  "theyFit": [
+    {
+      "title": "Bạn dùng nhiều hơn một máy Mac",
+      "body": "Termius ghi Mac, Windows, Linux, iOS và Android. Capstio chỉ chạy trên macOS và chưa có app iPhone."
+    },
+    {
+      "title": "Nhóm bạn đã dùng chung vault",
+      "body": "Termius ghi có vault cho nhóm. Gói Team của Capstio chưa mở bán."
+    },
+    {
+      "title": "Bạn cần app ngay hôm nay",
+      "body": "Termius đã có để cài. Capstio chưa phát hành và chưa có đánh giá của người dùng."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "Bạn quản lý app, không chỉ shell",
+      "body": "Một danh sách app chung cho Docker Compose, PM2 và systemd; mỗi app gom tiến trình, file cấu hình, biến môi trường, tên miền, log và trạng thái của nó."
+    },
+    {
+      "title": "Bạn sửa cấu hình trên server",
+      "body": "Capstio kiểm tra cú pháp ngay khi gõ, sao lưu file trên server trước mỗi lần lưu, chạy nginx -t hoặc docker compose config sau khi lưu, và cho xem diff, khôi phục một chạm."
+    },
+    {
+      "title": "Bạn thích trả một lần",
+      "body": "Termius là thuê bao. Capstio Pro là {pro} USD trả một lần, kèm {updatesYears} năm cập nhật."
+    },
+    {
+      "title": "Key của bạn nằm trong phần cứng",
+      "body": "Capstio tạo SSH key trong Secure Enclave và quản lý user trên VPS (user, sudo, group, authorized_keys)."
+    }
+  ],
+  "moving": {
+    "intro": "Capstio đọc chính cấu hình SSH của bạn, nên phần lớn mang sang được.",
+    "items": [
+      "Host trong ~/.ssh/config: Capstio nhập vào, bạn không phải gõ lại.",
+      "SSH key bạn đang dùng: Capstio dùng lại. Capstio chỉ dùng SSH chuẩn và không cài gì lên VPS, nên server giữ nguyên như cũ.",
+      "Host chỉ lưu trong Termius mà không có trong ~/.ssh/config thì không nằm trong lần nhập đó; hãy thêm chúng trong Capstio."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Capstio có thay được Termius trên Mac không?",
+      "answer": "Trên Mac thì có: Capstio kết nối qua SSH chuẩn và có thêm app Docker Compose, PM2 và systemd, sửa cấu hình an toàn và lệnh shell đằng sau mỗi nút. Capstio chỉ chạy trên macOS và chưa phát hành."
+    },
+    {
+      "question": "Capstio có phải thuê bao không?",
+      "answer": "Pro thì không: {pro} USD trả một lần, kèm {updatesYears} năm cập nhật. Free dùng được một server hoạt động, không cần tài khoản. Team là {team} USD mỗi người mỗi tháng hoặc {teamYearly} USD mỗi người mỗi năm, và chưa mở bán."
+    },
+    {
+      "question": "Capstio có app cho iPhone không?",
+      "answer": "Chưa có. Nếu bạn cần ngay hôm nay, Termius ghi có iOS và Android."
+    }
+  ]
+}

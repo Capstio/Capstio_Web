@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Termius alternative for Mac: Capstio compared",
+    "description": "Termius and Capstio side by side: platforms, price and what each covers, as listed on 30 November 2026, with when each one is the better fit."
+  },
+  "title": "Capstio as a Termius alternative",
+  "intro": "Stay with Termius if you connect from Windows, Linux, iPhone or Android as well as a Mac, or your team already shares hosts in its vault. Try Capstio if you work from a Mac and want more than a terminal: Docker Compose, PM2 and systemd apps in one list, safe config editing, and Pro paid once rather than a subscription. Capstio is not released yet.",
+  "competitor": {
+    "platforms": "Mac, Windows, Linux, iOS, Android",
+    "price": "Subscription",
+    "covers": "SSH, SFTP, snippets, port forwarding, team vault"
+  },
+  "theyFit": [
+    {
+      "title": "You use more than a Mac",
+      "body": "Termius lists Mac, Windows, Linux, iOS and Android. Capstio is macOS only and has no iPhone app yet."
+    },
+    {
+      "title": "Your team shares a vault today",
+      "body": "Termius lists a team vault. Capstio's Team plan is not on sale yet."
+    },
+    {
+      "title": "You need an app today",
+      "body": "Termius is available now. Capstio is not released yet and has no user reviews."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "You manage apps, not only shells",
+      "body": "One app list for Docker Compose, PM2 and systemd, each app grouping its processes, config files, environment, domains, logs and status."
+    },
+    {
+      "title": "You edit config on the server",
+      "body": "Capstio checks syntax while you type, backs the file up on the server before each save, runs nginx -t or docker compose config after saving, and shows a diff with one-click restore."
+    },
+    {
+      "title": "You prefer to pay once",
+      "body": "Termius is a subscription. Capstio Pro is {pro} USD once, with {updatesYears} year{updatesYearsSuffix} of updates."
+    },
+    {
+      "title": "Your keys stay in hardware",
+      "body": "Capstio creates SSH keys in the Secure Enclave and manages users on the VPS (users, sudo, groups, authorized_keys)."
+    }
+  ],
+  "moving": {
+    "intro": "Capstio reads your own SSH setup, so most of it carries over.",
+    "items": [
+      "Hosts in ~/.ssh/config: Capstio imports them, so you do not type them again.",
+      "SSH keys you already use: Capstio reuses them. Capstio uses standard SSH only and installs nothing on the VPS, so your servers stay as they are.",
+      "Hosts saved only inside Termius and not in ~/.ssh/config are not part of that import; add them in Capstio."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Is Capstio a Termius alternative on Mac?",
+      "answer": "On a Mac, yes: Capstio connects over standard SSH and adds Docker Compose, PM2 and systemd apps, safe config editing and the shell command behind each button. It is macOS only and not released yet."
+    },
+    {
+      "question": "Is Capstio a subscription?",
+      "answer": "Pro is not: it is {pro} USD once, with {updatesYears} year{updatesYearsSuffix} of updates. Free covers one active server with no account. Team is {team} USD per person per month or {teamYearly} USD per person per year, and is not on sale yet."
+    },
+    {
+      "question": "Is there a Capstio app for iPhone?",
+      "answer": "Not yet. If you need one today, Termius lists iOS and Android."
+    }
+  ]
+}

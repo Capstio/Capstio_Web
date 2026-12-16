@@ -1,3 +1,4 @@
+import { competitorHref, competitorSlugs } from "./competitors";
 import {
   featureHref,
   featureKeys,
@@ -21,6 +22,7 @@ export const sitePages: readonly SitePage[] = [
   { path: "/faq", kind: "page" },
   { path: "/security", kind: "page" },
   { path: "/compare", kind: "page" },
+  ...competitorSlugs.map((slug): SitePage => ({ path: competitorHref(slug), kind: "page" })),
   { path: "/release-notes", kind: "page" },
   { path: "/features", kind: "page" },
   ...featureKeys.map((key): SitePage => ({ path: featureHref[key], kind: "page" })),

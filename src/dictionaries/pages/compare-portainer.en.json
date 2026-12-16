@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Portainer alternative: manage Docker on a VPS from your Mac",
+    "description": "Portainer and Capstio side by side: Portainer is installed on a server and used in the browser; Capstio is a Mac app that uses SSH. As listed on 30 November 2026."
+  },
+  "title": "Capstio as a Portainer alternative",
+  "intro": "Stay with Portainer if you want Docker or Kubernetes in a browser from any device, across several servers, with role-based access. Try Capstio if you would rather install nothing on the server: it manages Docker from your Mac over standard SSH, next to PM2 and systemd apps. Capstio is macOS only and not released yet.",
+  "competitor": {
+    "platforms": "Web, installed on a server",
+    "price": "Free and paid editions",
+    "covers": "Docker and Kubernetes in the browser, multi-server, RBAC"
+  },
+  "theyFit": [
+    {
+      "title": "You open it from any device",
+      "body": "Portainer runs in the browser, so any device with a browser can reach it. Capstio needs a Mac."
+    },
+    {
+      "title": "You run Kubernetes",
+      "body": "Portainer lists Docker and Kubernetes. Capstio's app list covers Docker Compose, PM2 and systemd."
+    },
+    {
+      "title": "Your team needs access control today",
+      "body": "Portainer lists RBAC across several servers. Capstio's Team plan, with roles and an audit log, is not on sale yet."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "Nothing on the server",
+      "body": "Portainer must be installed on a server. Capstio uses standard SSH from your Mac, installs nothing on the VPS and has no relay server."
+    },
+    {
+      "title": "Not only Docker",
+      "body": "One app list for Docker Compose, PM2 and systemd, each app grouping its processes, config files, environment, domains, logs and status."
+    },
+    {
+      "title": "Image updates you can undo",
+      "body": "Capstio updates images of Compose apps with rollback."
+    },
+    {
+      "title": "You want to learn the commands",
+      "body": "Every button shows its equivalent shell command, with a copy button."
+    }
+  ],
+  "moving": {
+    "intro": "Portainer runs on the server and Capstio runs on your Mac, so you can try Capstio without removing Portainer.",
+    "items": [
+      "Hosts in ~/.ssh/config: Capstio imports them, so you do not type them again.",
+      "SSH keys you already use: Capstio reuses them. Capstio uses standard SSH only and installs nothing on the VPS, so your servers stay as they are.",
+      "Portainer users and roles do not carry over: they live in Portainer on the server. In Capstio, roles are part of the Team plan, which is not on sale yet."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Can I manage Docker on a VPS from my Mac without installing Portainer?",
+      "answer": "Yes, that is how Capstio works: it connects over standard SSH and installs nothing on the VPS. Docker itself needs to be on the server."
+    },
+    {
+      "question": "Does Capstio work in a browser?",
+      "answer": "No. Capstio is a native macOS app for macOS 15 or later. If you need browser access from any device, Portainer fits better."
+    },
+    {
+      "question": "What does Capstio cost?",
+      "answer": "Free covers one active server, with no account. Pro is {pro} USD once, with {updatesYears} year{updatesYearsSuffix} of updates. Portainer listed free and paid editions on 30 November 2026."
+    }
+  ]
+}
