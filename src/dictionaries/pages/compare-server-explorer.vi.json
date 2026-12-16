@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Thay Server Explorer trên Mac: so sánh với Capstio",
+    "description": "Server Explorer và Capstio đặt cạnh nhau: nền tảng, giá và phạm vi của mỗi app theo trang của hãng ngày 30/11/2026, cùng khi nào app nào hợp hơn."
+  },
+  "title": "Capstio thay cho Server Explorer",
+  "intro": "Cứ dùng Server Explorer nếu bạn làm việc cả trên Windows, hoặc cần đến công cụ cơ sở dữ liệu của nó. Thử Capstio nếu server của bạn chạy app Docker Compose, PM2 hoặc systemd và bạn muốn mỗi lần sửa cấu hình đều được sao lưu và kiểm tra trên server. Capstio chỉ chạy trên macOS và chưa phát hành.",
+  "competitor": {
+    "platforms": "macOS, Windows",
+    "price": "99,99 USD trả một lần (đang ghi giá khuyến mãi 59,99 USD)",
+    "covers": "SSH, trình duyệt file, Docker, cơ sở dữ liệu, cron, kiểm tra bảo mật, AI"
+  },
+  "theyFit": [
+    {
+      "title": "Bạn dùng cả Windows",
+      "body": "Server Explorer ghi macOS và Windows. Capstio chỉ chạy trên macOS."
+    },
+    {
+      "title": "Bạn làm việc với cơ sở dữ liệu",
+      "body": "Server Explorer ghi có cơ sở dữ liệu. Capstio chưa có trình xem cơ sở dữ liệu."
+    },
+    {
+      "title": "Bạn cần app ngay hôm nay",
+      "body": "Server Explorer đã có để cài. Capstio chưa phát hành và chưa có đánh giá của người dùng."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "App của bạn trộn Compose, PM2 và systemd",
+      "body": "Capstio có một danh sách app chung cho cả ba; mỗi app gom tiến trình, file cấu hình, biến môi trường, tên miền, log và trạng thái của nó."
+    },
+    {
+      "title": "Bạn sửa cấu hình trên server",
+      "body": "Capstio kiểm tra cú pháp ngay khi gõ, sao lưu file trên server trước mỗi lần lưu, chạy nginx -t hoặc docker compose config sau khi lưu, và cho xem diff, khôi phục một chạm."
+    },
+    {
+      "title": "Bạn muốn học lệnh",
+      "body": "Mỗi nút bấm hiện lệnh shell tương đương, kèm nút sao chép."
+    },
+    {
+      "title": "Bạn làm việc theo nhóm",
+      "body": "Gói Team của Capstio có vault mã hóa đầu cuối, vai trò và audit log dùng chung. Gói này chưa mở bán."
+    }
+  ],
+  "moving": {
+    "intro": "Capstio đọc chính cấu hình SSH của bạn, nên phần lớn mang sang được.",
+    "items": [
+      "Host trong ~/.ssh/config: Capstio nhập vào, bạn không phải gõ lại.",
+      "SSH key bạn đang dùng: Capstio dùng lại. Capstio chỉ dùng SSH chuẩn và không cài gì lên VPS, nên server giữ nguyên như cũ.",
+      "Host chỉ lưu trong Server Explorer mà không có trong ~/.ssh/config thì không nằm trong lần nhập đó; hãy thêm chúng trong Capstio."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Capstio có chạy trên Windows không?",
+      "answer": "Không. Capstio là app native cho macOS 15 trở lên. Server Explorer ghi macOS và Windows."
+    },
+    {
+      "question": "Capstio có trình xem cơ sở dữ liệu không?",
+      "answer": "Chưa có. Nếu bạn cần ngay hôm nay, Server Explorer ghi có cơ sở dữ liệu trong phạm vi của nó."
+    },
+    {
+      "question": "Giá hai bên so thế nào?",
+      "answer": "Ngày 30/11/2026, Server Explorer ghi 99,99 USD trả một lần, đang khuyến mãi 59,99 USD. Capstio Free dùng được một server hoạt động; Pro là {pro} USD trả một lần, kèm {updatesYears} năm cập nhật."
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 {
   "meta": {
-    "title": "Capstio vs terminal and web dashboards",
-    "description": "A plain terminal, a web dashboard installed on the server and Capstio, compared on four points: command syntax, agents on the server, seeing the command and where the SSH key lives."
+    "title": "Capstio compared with a terminal, web dashboards and native server apps",
+    "description": "A plain terminal, a web dashboard installed on the server and Capstio, compared on four points; then the native and desktop apps for managing servers over SSH, side by side, as listed on their own sites on 30 November 2026."
   },
-  "title": "Capstio compared with a terminal and a web dashboard",
-  "intro": "Three ways to run a VPS with Docker, side by side on the things you deal with every day.",
+  "title": "Capstio compared with a terminal, a web dashboard and other server apps",
+  "intro": "Three ways to run a VPS with Docker, side by side on the things you deal with every day; then the other native apps for managing servers over SSH.",
   "table": {
     "title": "The comparison",
     "intro": "Each row is one criterion, each column one way of working."
@@ -17,8 +17,119 @@
       "Four criteria: whether you must remember the syntax, whether an agent goes on the server, whether you see the real command being run, and where the SSH private key is stored.",
       "The web dashboard column describes the category as a whole. Tools differ, so some cells say \"Depends on the tool\".",
       "The Capstio column reflects what the beta does as of the date above.",
-      "Comparisons with specific products will get their own pages later."
+      "Comparisons with specific apps are in the section below, and four of them have their own page."
     ]
+  },
+  "native": {
+    "title": "Native apps for managing servers",
+    "intro": "Other native or desktop apps for managing servers over SSH, plus the web dashboards you install on the server. Each row states only what the vendor lists.",
+    "asOf": "Compared on 30 November 2026, from each vendor's public site.",
+    "caption": "Native and desktop apps for managing servers, compared on 30 November 2026",
+    "columns": {
+      "app": "App",
+      "platforms": "Platforms",
+      "price": "Price (as listed)",
+      "covers": "What it covers"
+    },
+    "rows": {
+      "termius": {
+        "platforms": "Mac, Windows, Linux, iOS, Android",
+        "price": "Subscription",
+        "covers": "SSH, SFTP, snippets, port forwarding, team vault"
+      },
+      "nexusShell": {
+        "platforms": "macOS",
+        "price": "Free; Pro 12.88 USD once",
+        "covers": "Terminal, SFTP, monitoring, Docker containers, AI, session recording, network tests"
+      },
+      "serverBuddy": {
+        "platforms": "macOS",
+        "price": "Free for 1 server; 59 USD once",
+        "covers": "Processes, systemd, Docker, logs"
+      },
+      "swiftServer": {
+        "platforms": "iPhone, iPad, Mac",
+        "price": "Free for 3 servers; 1.99 USD/month, 9.99 USD/year or 34.99 USD lifetime",
+        "covers": "Live metrics, terminal with Mosh, Docker panel, port forwarding, SFTP"
+      },
+      "serverDeck": {
+        "platforms": "Mac, iPad",
+        "price": "Not listed",
+        "covers": "Websites and TLS (nginx, Let's Encrypt), WordPress, databases, firewall, backups, Docker, mail"
+      },
+      "serverExplorer": {
+        "platforms": "macOS, Windows",
+        "price": "99.99 USD once (listed on sale at 59.99 USD)",
+        "covers": "SSH, file explorer, Docker, databases, cron, security checks, AI"
+      },
+      "gantry": {
+        "platforms": "macOS 26+",
+        "price": "Free, open source",
+        "covers": "Docker and Compose, local and over SSH"
+      },
+      "webDashboards": {
+        "platforms": "Web, self-hosted on the server",
+        "price": "Free / paid editions",
+        "covers": "Docker management in the browser; must be installed on a server"
+      }
+    },
+    "only": {
+      "title": "What only Capstio does, among the apps above",
+      "intro": "Each point is true among the apps in the table above, not across every tool that exists.",
+      "items": [
+        "The equivalent shell command on every button, with a copy button, so you learn while you click.",
+        "One app list for Docker Compose, PM2 and systemd, each app grouping its processes, config files, environment, domains, logs and status.",
+        "Safe config editing: a syntax check while typing (YAML, .env, Nginx, JSON, Caddyfile), a backup on the server before each save, nginx -t or docker compose config after saving, a diff, one-click restore, and a warning when someone else changed the file.",
+        "Recipes with a risk level (safe, needs confirmation, dangerous); dangerous actions ask you to type the host name.",
+        "SSH hardening that checks you can still log in before keeping the change.",
+        "Image updates with rollback for Compose apps.",
+        "PM2 support across every user on the server.",
+        "SSH keys created in the Secure Enclave, and user management on the VPS (users, sudo, groups, authorized_keys).",
+        "A Team plan: an end-to-end encrypted vault, roles (Owner, Admin, Operator, Viewer) and a shared audit log. No native Mac app above has a team plan. Capstio's Team plan is not on sale yet."
+      ]
+    },
+    "behind": {
+      "title": "Where Capstio is behind",
+      "items": [
+        "No iPhone or iPad app yet; SwiftServer and ServerDeck have one.",
+        "Alerts only while Capstio is open.",
+        "No database viewer and no scheduled off-server backups yet.",
+        "No Mosh.",
+        "macOS only.",
+        "Not released yet, so there are no user reviews."
+      ]
+    }
+  },
+  "alternatives": {
+    "title": "Capstio as an alternative",
+    "intro": "One page per app, each answering the same question: when is that app the better fit, and when is Capstio?",
+    "link": "Capstio as a {name} alternative",
+    "asOf": "Compared on 30 November 2026, from {name}'s public site.",
+    "vendorLink": "{name} website",
+    "caption": "{name} and Capstio, side by side",
+    "columns": {
+      "criterion": "Criterion"
+    },
+    "rows": {
+      "platforms": "Platforms",
+      "price": "Price",
+      "covers": "What it covers"
+    },
+    "capstio": {
+      "platforms": "macOS 15 or later; a native app (Swift, SwiftUI). Standard SSH only, nothing installed on the VPS, no relay server.",
+      "price": "Free: one active server, no account. Pro: {pro} USD once, with {updatesYears} year{updatesYearsSuffix} of updates. Team: {team} USD per person per month or {teamYearly} USD per person per year (not on sale yet). {days}-day Pro trial.",
+      "covers": "The equivalent shell command on every button; one app list for Docker Compose, PM2 and systemd; safe config editing with a backup on the server, a check after saving, diff and restore; recipes with risk levels; SSH hardening that checks you can still log in; image updates with rollback; Secure Enclave keys; VPS user management; a Team vault with roles and an audit log."
+    },
+    "theyFit": "When {name} is the better choice",
+    "capstioFits": "When Capstio is the better choice",
+    "moving": "Moving from {name}",
+    "faq": "Questions",
+    "back": "All comparisons",
+    "soon": {
+      "title": "0.1.0 is not out yet",
+      "body": "This page compares Capstio as designed. There is no build to install today; the release notes page says when there is one.",
+      "cta": "Open the release notes"
+    }
   },
   "related": {
     "title": "Learn more",

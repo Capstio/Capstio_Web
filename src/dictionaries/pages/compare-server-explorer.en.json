@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "title": "Server Explorer alternative for Mac: Capstio compared",
+    "description": "Server Explorer and Capstio side by side: platforms, price and what each covers, as listed on 30 November 2026, with when each one is the better fit."
+  },
+  "title": "Capstio as a Server Explorer alternative",
+  "intro": "Stay with Server Explorer if you also work on Windows, or you rely on its database tools. Try Capstio if your servers run Docker Compose, PM2 or systemd apps and you want config edits backed up and checked on the server. Capstio is macOS only and not released yet.",
+  "competitor": {
+    "platforms": "macOS, Windows",
+    "price": "99.99 USD once (listed on sale at 59.99 USD)",
+    "covers": "SSH, file explorer, Docker, databases, cron, security checks, AI"
+  },
+  "theyFit": [
+    {
+      "title": "You also use Windows",
+      "body": "Server Explorer lists macOS and Windows. Capstio runs on macOS only."
+    },
+    {
+      "title": "You work with databases",
+      "body": "Server Explorer lists databases. Capstio has no database viewer yet."
+    },
+    {
+      "title": "You need an app today",
+      "body": "Server Explorer is available now. Capstio is not released yet and has no user reviews."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "Your apps mix Compose, PM2 and systemd",
+      "body": "Capstio has one app list for all three, each app grouping its processes, config files, environment, domains, logs and status."
+    },
+    {
+      "title": "You edit config on the server",
+      "body": "Capstio checks syntax while you type, backs the file up on the server before each save, runs nginx -t or docker compose config after saving, and shows a diff with one-click restore."
+    },
+    {
+      "title": "You want to learn the commands",
+      "body": "Every button shows its equivalent shell command, with a copy button."
+    },
+    {
+      "title": "You work in a team",
+      "body": "Capstio's Team plan has an end-to-end encrypted vault, roles and a shared audit log. It is not on sale yet."
+    }
+  ],
+  "moving": {
+    "intro": "Capstio reads your own SSH setup, so most of it carries over.",
+    "items": [
+      "Hosts in ~/.ssh/config: Capstio imports them, so you do not type them again.",
+      "SSH keys you already use: Capstio reuses them. Capstio uses standard SSH only and installs nothing on the VPS, so your servers stay as they are.",
+      "Hosts saved only inside Server Explorer and not in ~/.ssh/config are not part of that import; add them in Capstio."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Does Capstio run on Windows?",
+      "answer": "No. Capstio is a native macOS app for macOS 15 or later. Server Explorer lists macOS and Windows."
+    },
+    {
+      "question": "Does Capstio have a database viewer?",
+      "answer": "Not yet. If you need one today, Server Explorer lists databases among what it covers."
+    },
+    {
+      "question": "How do the prices compare?",
+      "answer": "On 30 November 2026 Server Explorer listed 99.99 USD once, on sale at 59.99 USD. Capstio Free covers one active server; Pro is {pro} USD once, with {updatesYears} year{updatesYearsSuffix} of updates."
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "title": "Thay ServerBuddy trên Mac: so sánh với Capstio",
+    "description": "ServerBuddy và Capstio đặt cạnh nhau: nền tảng, giá và phạm vi của mỗi app theo trang của hãng ngày 30/11/2026, cùng khi nào app nào hợp hơn."
+  },
+  "title": "Capstio thay cho ServerBuddy",
+  "intro": "Cứ dùng ServerBuddy nếu tiến trình, systemd, Docker và log là đủ cho việc của bạn và bạn cần một app cài được ngay hôm nay. Thử Capstio nếu bạn còn chạy app PM2, hay sửa file cấu hình trên server, hoặc muốn thấy lệnh shell đằng sau mỗi nút bấm. Capstio chưa phát hành.",
+  "competitor": {
+    "platforms": "macOS",
+    "price": "Miễn phí cho 1 server; 59 USD trả một lần",
+    "covers": "Tiến trình, systemd, Docker, log"
+  },
+  "theyFit": [
+    {
+      "title": "Bạn cần app ngay hôm nay",
+      "body": "ServerBuddy đã có để cài. Capstio chưa phát hành và chưa có đánh giá của người dùng."
+    },
+    {
+      "title": "Phạm vi của nó vừa với việc của bạn",
+      "body": "Nếu việc của bạn là tiến trình, systemd, Docker và log, đó đúng là bốn thứ ServerBuddy ghi."
+    }
+  ],
+  "capstioFits": [
+    {
+      "title": "Bạn chạy cả PM2",
+      "body": "Capstio có một danh sách app chung cho Docker Compose, PM2 và systemd, với PM2 của mọi user trên server. PM2 không có trong danh sách của ServerBuddy ở trên."
+    },
+    {
+      "title": "Bạn sửa cấu hình trên server",
+      "body": "Capstio kiểm tra cú pháp ngay khi gõ, sao lưu file trên server trước mỗi lần lưu, chạy nginx -t hoặc docker compose config sau khi lưu, và cho xem diff, khôi phục một chạm."
+    },
+    {
+      "title": "Bạn muốn học lệnh",
+      "body": "Mỗi nút bấm hiện lệnh shell tương đương, kèm nút sao chép."
+    },
+    {
+      "title": "Bạn đổi những thiết lập rủi ro",
+      "body": "Công thức lệnh có mức rủi ro, thao tác nguy hiểm yêu cầu gõ lại tên host, và siết bảo mật SSH kiểm tra bạn vẫn đăng nhập được trước khi giữ thay đổi."
+    }
+  ],
+  "moving": {
+    "intro": "Capstio đọc chính cấu hình SSH của bạn, nên phần lớn mang sang được.",
+    "items": [
+      "Host trong ~/.ssh/config: Capstio nhập vào, bạn không phải gõ lại.",
+      "SSH key bạn đang dùng: Capstio dùng lại. Capstio chỉ dùng SSH chuẩn và không cài gì lên VPS, nên server giữ nguyên như cũ.",
+      "Host chỉ lưu trong ServerBuddy mà không có trong ~/.ssh/config thì không nằm trong lần nhập đó; hãy thêm chúng trong Capstio.",
+      "Capstio Free dùng được một server hoạt động mà không cần tài khoản, bằng số server của bản miễn phí ServerBuddy."
+    ]
+  },
+  "faq": [
+    {
+      "question": "Capstio có thay được ServerBuddy không?",
+      "answer": "Cho cùng một việc thì có: cả hai là app macOS làm việc với systemd và Docker trên server của bạn. Capstio có thêm PM2, sửa cấu hình an toàn và lệnh shell đằng sau mỗi nút. Capstio chưa phát hành."
+    },
+    {
+      "question": "Giá hai bên so thế nào?",
+      "answer": "Ngày 30/11/2026, ServerBuddy ghi miễn phí cho 1 server và 59 USD trả một lần. Capstio Free dùng được một server hoạt động; Pro là {pro} USD trả một lần, kèm {updatesYears} năm cập nhật."
+    },
+    {
+      "question": "Capstio có cài gì lên server không?",
+      "answer": "Không. Capstio chỉ dùng SSH chuẩn, không cài gì lên VPS và không có server trung gian."
+    }
+  ]
+}

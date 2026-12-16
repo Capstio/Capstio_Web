@@ -47,6 +47,22 @@ const loaders = {
     () => import("../dictionaries/pages/compare.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/compare.en.json").then((m) => m.default),
   ),
+  "compare-serverbuddy": page(
+    () => import("../dictionaries/pages/compare-serverbuddy.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/compare-serverbuddy.en.json").then((m) => m.default),
+  ),
+  "compare-server-explorer": page(
+    () => import("../dictionaries/pages/compare-server-explorer.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/compare-server-explorer.en.json").then((m) => m.default),
+  ),
+  "compare-portainer": page(
+    () => import("../dictionaries/pages/compare-portainer.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/compare-portainer.en.json").then((m) => m.default),
+  ),
+  "compare-termius": page(
+    () => import("../dictionaries/pages/compare-termius.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/compare-termius.en.json").then((m) => m.default),
+  ),
   "release-notes": page(
     () => import("../dictionaries/pages/release-notes.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/release-notes.en.json").then((m) => m.default),

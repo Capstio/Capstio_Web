@@ -43,7 +43,11 @@ Key facts:
 - [Features](https://capstio.app/features): overview and one page per feature (Apps, Docker, Safe config, Terminal, Recipes, Alerts, SSH security, Tunnels, AI, Teams) at /features/<feature>.
 - [Pricing](https://capstio.app/pricing): Free, Pro and Team plans, the 14-day Pro trial and the optional update renewal.
 - [Security](https://capstio.app/security): design principles, what leaves your Mac, and the team vault.
-- [Compare](https://capstio.app/compare): Capstio next to a plain terminal and web dashboards.
+- [Compare](https://capstio.app/compare): Capstio next to a plain terminal and web dashboards, and a dated table (30 November 2026) of native apps for managing servers over SSH, with what only Capstio does among them and where it is behind.
+- [ServerBuddy alternative](https://capstio.app/compare/serverbuddy): ServerBuddy and Capstio side by side, and when each is the better fit.
+- [Server Explorer alternative](https://capstio.app/compare/server-explorer): Server Explorer and Capstio side by side, and when each is the better fit.
+- [Portainer alternative](https://capstio.app/compare/portainer): Portainer, installed on a server, next to Capstio, which uses SSH from the Mac.
+- [Termius alternative](https://capstio.app/compare/termius): Termius and Capstio side by side, and when each is the better fit.
 - [FAQ](https://capstio.app/faq): setup, servers, alerts, AI, privacy and teams.
 - [Release notes](https://capstio.app/release-notes): the latest release.
 - [Get started](https://capstio.app/download): requirements, supported distributions and first steps.
