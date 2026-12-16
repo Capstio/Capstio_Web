@@ -1,0 +1,113 @@
+{
+  "meta": {
+    "title": "Cập nhật image Docker Compose và rollback trên VPS",
+    "description": "Pull image mới cho một service Compose, tạo lại container, và quay về đúng image cũ bằng digest. Các lệnh đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Cập nhật image Compose",
+  "title": "Cập nhật image Docker Compose, và rollback nếu hỏng",
+  "problem": "Một service Compose của bạn vừa có image mới, bạn muốn lên bản đó nhưng vẫn giữ đường lui về đúng image đang chạy hôm nay.",
+  "summary": "Ghi lại digest hiện tại, pull, tạo lại container, và ghim digest cũ khi cần rollback.",
+  "steps": [
+    {
+      "id": "record",
+      "title": "Ghi lại image đang chạy",
+      "body": "Một tag như 1.27-alpine ngày mai có thể trỏ sang image khác. Digest (sha256:…) thì không, nên đó là đường lui chắc chắn. Lưu nó lại trước khi pull bất cứ thứ gì.",
+      "commands": [
+        {
+          "command": "docker compose images web",
+          "caption": "Image, tag và image ID mà container web đang chạy"
+        },
+        {
+          "command": "docker image inspect --format '{{index .RepoDigests 0}}' nginx:1.27-alpine",
+          "caption": "In ra digest của image đó; giữ lại dòng này"
+        }
+      ],
+      "output": "CONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED\nshop-web-1          nginx               1.27-alpine         linux/arm64/v8      65645c7bb6a0        21.8MB              15 seconds ago\nnginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
+    },
+    {
+      "id": "pull",
+      "title": "Pull image mới và tạo lại container",
+      "body": "Nếu bạn ghim phiên bản, sửa tag trong compose.yaml trước (ở đây từ nginx:1.27-alpine sang nginx:1.28-alpine). Nếu tag tự đổi theo bản mới, như latest, thì để nguyên file. pull chỉ tải image về, chưa đụng tới container đang chạy; sau đó up -d tạo lại đúng service có image đổi.",
+      "commands": [
+        {
+          "command": "docker compose pull web",
+          "caption": "Chỉ tải image cho web"
+        },
+        {
+          "command": "docker compose up -d web",
+          "caption": "Tạo lại web bằng image mới"
+        },
+        {
+          "command": "docker compose images web",
+          "caption": "Xác nhận tag và image ID mới"
+        }
+      ],
+      "output": " web Pulled \n Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\nCONTAINER           REPOSITORY          TAG                 PLATFORM            IMAGE ID            SIZE                CREATED\nshop-web-1          nginx               1.28-alpine         linux/arm64/v8      a8b39bd9cf0f        25.8MB              Less than a second ago"
+    },
+    {
+      "id": "rollback",
+      "title": "Rollback về digest đã lưu",
+      "body": "Đặt digest đã lưu ở bước 1 vào dòng image của compose.yaml, ví dụ image: nginx@sha256:65645c7b…, rồi chạy lại up -d. Image cũ vẫn nằm trên đĩa cho tới khi bạn prune, nên rollback không cần tới registry.",
+      "commands": [
+        {
+          "command": "docker compose up -d web",
+          "caption": "Tạo lại web với digest đã ghim"
+        },
+        {
+          "command": "docker image ls nginx",
+          "caption": "Cho thấy cả hai image vẫn còn trên đĩa"
+        }
+      ],
+      "output": " Container shop-web-1  Recreate\n Container shop-web-1  Recreated\n Container shop-web-1  Starting\n Container shop-web-1  Started\nIMAGE               ID             DISK USAGE   CONTENT SIZE   EXTRA\nnginx:1.27-alpine   65645c7bb6a0       78.2MB         22.7MB   U    \nnginx:1.28-alpine   a8b39bd9cf0f       93.9MB         26.7MB",
+      "note": "Lúc chạy thử, sau rollback container quay về image ID 65645c7bb6a0, đúng image trước khi cập nhật."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Tin rằng tag là đường lui",
+      "body": "Quay về latest, thậm chí 1.27-alpine, có thể ra một image khác với image bạn đã chạy. Hãy giữ digest."
+    },
+    {
+      "title": "Prune ngay sau khi cập nhật",
+      "body": "docker image prune -a xoá luôn image bạn cần để rollback. Hãy đợi bản mới chạy ổn một thời gian."
+    },
+    {
+      "title": "Pull mà không tạo lại container",
+      "body": "pull chỉ tải về. Chưa chạy up -d thì container vẫn dùng image cũ."
+    },
+    {
+      "title": "Quên mất dữ liệu",
+      "body": "Rollback image không hoàn tác migration database mà bản mới đã chạy. Sao lưu volume trước khi cập nhật bản có đổi dữ liệu."
+    }
+  ],
+  "capstio": {
+    "intro": "Trong Capstio, app Compose trong danh sách Apps có nút Pull cạnh Restart và Stop. Thử trong bản demo bên dưới, chạy ngay trên trình duyệt với dữ liệu mẫu.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Pull ngay trên danh sách",
+        "body": "Nút Pull trên một app Compose chạy docker compose pull rồi docker compose up -d trong thư mục của app, và hiện đúng lệnh đó kèm nút copy."
+      },
+      {
+        "title": "Biết khi image có bản mới",
+        "body": "Capstio báo khi digest của một tag thay đổi, để bạn biết đã có bản cập nhật."
+      },
+      {
+        "title": "Image trên cùng một màn hình",
+        "body": "Image, volume và network nằm cùng màn hình với container, nên bạn thấy thứ gì còn trên đĩa trước khi dọn."
+      }
+    ],
+    "note": "Capstio dùng Docker và Compose có sẵn trên server. Gói Free dùng cho một server."
+  },
+  "features": [
+    "docker",
+    "apps"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với Docker Engine 29.1.3 và Docker Compose 2.40.3 từ kho Ubuntu"
+  }
+}

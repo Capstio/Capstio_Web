@@ -60,6 +60,31 @@ export const securityHref = "/security";
 
 export const faqHref = "/faq";
 
+// Task guides: one shell task each, the commands first and then the same task
+// in Capstio. The slug is the URL segment under /guides and the name of the
+// guide's copy files (src/dictionaries/pages/guides/<slug>.<locale>.json).
+export const guidesHref = "/guides";
+
+export const guideSlugs = [
+  "restart-docker-compose-service",
+  "update-docker-compose-image",
+  "free-disk-space-docker",
+  "view-docker-compose-logs",
+  "pm2-logs-across-servers",
+  "pm2-reload-without-downtime",
+  "systemd-service-failed",
+  "create-systemd-service",
+  "edit-nginx-config-safely",
+  "edit-env-file-on-server",
+  "disable-ssh-password-login",
+  "find-ssl-expiry-date",
+] as const;
+export type GuideSlug = (typeof guideSlugs)[number];
+
+export function guideHref(slug: GuideSlug): string {
+  return `${guidesHref}/${slug}`;
+}
+
 // The getting-started guide. Download buttons still go straight to the newest
 // release (downloadHref); this page explains installing and connecting.
 export const downloadGuideHref = "/download";
@@ -126,6 +151,7 @@ export const footerColumns: FooterColumn[] = [
       { id: "releaseNotes", href: topLinkHref.releaseNotes },
       { id: "compare", href: topLinkHref.compare },
       { id: "faq", href: faqHref },
+      { id: "guides", href: guidesHref },
       { id: "insights", href: topLinkHref.insights },
     ],
   },

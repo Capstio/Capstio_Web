@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "Tạo service systemd cho worker Node.js hoặc Python",
+    "description": "Viết unit systemd cho một worker Node.js hoặc Python, kiểm tra, daemon-reload, bật chạy lúc khởi động và đọc log. File unit và mọi lệnh đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Tạo service systemd",
+  "title": "Tạo service systemd cho worker Node.js hoặc Python",
+  "problem": "Bạn có một script worker cần chạy liên tục, tự chạy lại khi crash và khi server khởi động lại, mà không phải dùng screen hay nohup.",
+  "summary": "Viết unit, kiểm tra, daemon-reload, enable --now, và chắc rằng nó chạy lại sau reboot.",
+  "steps": [
+    {
+      "id": "write",
+      "title": "Viết file unit",
+      "body": "Tạo file bằng quyền root với trình soạn thảo bạn quen. After= và Wants= cho worker chạy sau khi mạng đã sẵn sàng. User= chạy nó bằng user đó thay vì root. ExecStart= cần đường dẫn đầy đủ tới chương trình. Restart=on-failure chạy lại sau khi crash, RestartSec= là thời gian chờ giữa các lần. WantedBy=multi-user.target là chỗ enable gắn vào lúc khởi động.",
+      "file": {
+        "path": "/etc/systemd/system/worker.service",
+        "content": "[Unit]\nDescription=Queue worker (Node.js)\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=deploy\nWorkingDirectory=/home/deploy/worker\nExecStart=/usr/bin/node worker.js\nEnvironment=NODE_ENV=production\nRestart=on-failure\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target"
+      }
+    },
+    {
+      "id": "python",
+      "title": "Với worker Python",
+      "body": "Cùng unit đó dùng được cho Python với hai thay đổi trong [Service]: ExecStart=/usr/bin/python3 -u worker.py, và Description ghi rõ Python. Cờ -u tắt bộ đệm output để các dòng print() vào journal ngay khi in ra.",
+      "note": "Lúc chạy thử, worker Python chạy không có -u (hay PYTHONUNBUFFERED=1) không ghi gì vào journal suốt thời gian chúng tôi theo dõi; có -u thì cứ hai giây lại có một dòng."
+    },
+    {
+      "id": "load",
+      "title": "Kiểm tra, nạp, rồi enable",
+      "body": "systemd-analyze verify bắt lỗi gõ và đường dẫn sai trước khi chạy gì; không in gì nghĩa là không thấy lỗi. daemon-reload để systemd đọc file mới. enable --now vừa chạy worker vừa bật chạy lúc khởi động, trong một lệnh.",
+      "commands": [
+        {
+          "command": "sudo systemd-analyze verify /etc/systemd/system/worker.service",
+          "caption": "Kiểm tra lỗi trong file unit"
+        },
+        {
+          "command": "sudo systemctl daemon-reload",
+          "caption": "Đọc các file unit mới hoặc vừa sửa"
+        },
+        {
+          "command": "sudo systemctl enable --now worker",
+          "caption": "Chạy worker ngay và ở mọi lần khởi động"
+        }
+      ],
+      "output": "Created symlink /etc/systemd/system/multi-user.target.wants/worker.service → /etc/systemd/system/worker.service."
+    },
+    {
+      "id": "check",
+      "title": "Kiểm tra nó đang chạy, và theo dõi log",
+      "body": "status phải là active (running) và enabled. journalctl -u -f theo dõi output của worker cho tới khi bấm Ctrl-C.",
+      "commands": [
+        {
+          "command": "systemctl status worker",
+          "caption": "Trạng thái và có chạy lúc khởi động hay không"
+        },
+        {
+          "command": "sudo journalctl -u worker -f",
+          "caption": "Theo dõi output của worker"
+        }
+      ],
+      "output": "● worker.service - Queue worker (Node.js)\n     Loaded: loaded (/etc/systemd/system/worker.service; enabled; preset: enabled)\n     Active: active (running) since Wed 2026-12-16 03:54:29 UTC; 5s ago\n   Main PID: 6117 (node)\nDec 16 03:54:29 web-1 systemd[1]: Started worker.service - Queue worker (Node.js).\nDec 16 03:54:31 web-1 node[6117]: node worker: job 1 done\nDec 16 03:54:33 web-1 node[6117]: node worker: job 2 done",
+      "note": "Lúc chạy thử, chúng tôi reboot server: worker.service tự chạy lại, còn một unit chỉ được start mà không enable thì nằm im."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Sửa unit mà không daemon-reload",
+      "body": "systemd vẫn giữ bản cũ. Lúc chạy thử nó cảnh báo \"The unit file, source configuration file or drop-ins of worker-py.service changed on disk. Run 'systemctl daemon-reload' to reload units.\""
+    },
+    {
+      "title": "Trỏ ExecStart tới node của nvm",
+      "body": "Đường dẫn tới một bản Node không tồn tại cho ra status=203/EXEC lúc chạy thử. Hãy dùng đường dẫn đầy đủ tới file node mà mọi user đều truy cập được, như /usr/bin/node."
+    },
+    {
+      "title": "start thay vì enable",
+      "body": "systemctl start chỉ chạy ngay lúc đó. Không enable thì sau reboot nó không chạy lại."
+    },
+    {
+      "title": "Chạy worker bằng root",
+      "body": "Bỏ User= thì worker chạy bằng root. Hãy cho nó một user riêng chỉ với quyền cần thiết."
+    }
+  ],
+  "capstio": {
+    "intro": "Khi unit đã chạy, Capstio liệt kê nó trong danh sách Apps cùng app Compose và PM2. Thử danh sách đó trong bản demo bên dưới, chạy ngay trên trình duyệt với dữ liệu mẫu.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Unit của bạn trong danh sách Apps",
+        "body": "Capstio quét server qua SSH tìm unit systemd và liệt kê cạnh app Compose và PM2, với Restart, Stop và Start."
+      },
+      {
+        "title": "Log journald",
+        "body": "Đọc log của unit từ journald, lọc theo ERROR, WARN và INFO, và tìm với từ khoá được tô sáng."
+      },
+      {
+        "title": "Sửa file thuộc root",
+        "body": "File thuộc root mở qua sudo trong trình soạn thảo của Capstio, và file được sao lưu trên server trước mỗi lần lưu."
+      }
+    ],
+    "note": "Capstio dùng systemd có sẵn trên server và không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "apps",
+    "safeConfig"
+  ],
+  "technology": [
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với systemd 255"
+  }
+}

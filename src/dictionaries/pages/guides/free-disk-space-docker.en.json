@@ -1,0 +1,149 @@
+{
+  "meta": {
+    "title": "Free disk space on a Docker VPS: images, volumes and logs",
+    "description": "Find what fills the disk on a Docker host with docker system df, then prune containers and images safely, keep volumes, and cap container logs. Tested on Ubuntu 24.04."
+  },
+  "name": "Free disk space on a Docker host",
+  "title": "Free disk space on a Docker VPS without losing data",
+  "problem": "The disk on your Docker host is nearly full and you need to find what is taking the space before you delete anything.",
+  "summary": "Measure images, containers, volumes and logs first, then prune what is safe and cap log size.",
+  "steps": [
+    {
+      "id": "measure",
+      "title": "See where the space goes",
+      "body": "df tells you how full the disk is. docker system df splits Docker's share into images, containers, local volumes and build cache, and RECLAIMABLE shows what nothing uses. -v lists every image, container and volume with its size.",
+      "commands": [
+        {
+          "command": "df -h /",
+          "caption": "How full the root disk is, in readable units"
+        },
+        {
+          "command": "docker system df",
+          "caption": "Docker's disk use by type"
+        },
+        {
+          "command": "docker system df -v",
+          "caption": "The same, item by item"
+        }
+      ],
+      "output": "Filesystem      Size  Used Avail Use% Mounted on\noverlay          86G   32G   55G  37% /\nTYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\nImages          4         3         247.1MB   153.2MB (62%)\nContainers      3         2         8.192kB   0B (0%)\nLocal Volumes   3         2         0B        0B\nBuild Cache     0         0         0B        0B"
+    },
+    {
+      "id": "logs",
+      "title": "Check container log files",
+      "body": "With the default json-file driver, every line a container prints is kept in a file under /var/lib/docker/containers, and docker system df does not count it. The folder is readable only by root, so the glob has to run in a root shell: that is why the command is wrapped in sudo sh -c.",
+      "commands": [
+        {
+          "command": "sudo sh -c 'du -sh /var/lib/docker/containers/*/*-json.log'",
+          "caption": "Size of each container's log file"
+        }
+      ],
+      "output": "8.0K\t/var/lib/docker/containers/33496e9e5988dcd69016b6ebfe81ad305232949a6c295984d5229339790a7991/33496e9e5988dcd69016b6ebfe81ad305232949a6c295984d5229339790a7991-json.log\n4.0K\t/var/lib/docker/containers/619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d/619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d-json.log\n4.0K\t/var/lib/docker/containers/b69900b5b497d32035c70e73add5ef059846f65bc24611c2fa1b85f72de39e07/b69900b5b497d32035c70e73add5ef059846f65bc24611c2fa1b85f72de39e07-json.log"
+    },
+    {
+      "id": "prune",
+      "title": "Remove stopped containers and unused images",
+      "body": "Both commands list what they will do and ask for y before deleting. container prune removes stopped containers. image prune -a removes every image no container uses, including old versions you might roll back to, so think before you type y.",
+      "commands": [
+        {
+          "command": "docker container prune",
+          "caption": "Removes stopped containers, after a y"
+        },
+        {
+          "command": "docker image prune -a",
+          "caption": "Removes every image no container uses, after a y"
+        }
+      ],
+      "output": "WARNING! This will remove all stopped containers.\nAre you sure you want to continue? [y/N] y\nDeleted Containers:\n619f75b69afc45731686a8c5dbd43e79802a7af2ef0eabd1ed392e86bf270c5d\n\nTotal reclaimed space: 0B\nWARNING! This will remove all images without at least one container associated to them.\nAre you sure you want to continue? [y/N] y\nDeleted Images:\nuntagged: alpine:3.20\n…\nuntagged: nginx:1.28-alpine\n…\n\nTotal reclaimed space: 30.89MB"
+    },
+    {
+      "id": "volumes",
+      "title": "Look at volumes one by one",
+      "body": "Volumes hold data: databases, uploads. A dangling volume is one no container uses right now, which is not the same as one nobody needs; a stack that is down for maintenance leaves its volumes dangling too. List them, check each name, and remove only the ones you recognise.",
+      "commands": [
+        {
+          "command": "docker volume ls -f dangling=true",
+          "caption": "Volumes no container uses right now"
+        },
+        {
+          "command": "docker volume rm orphan-uploads",
+          "caption": "Removes one volume by name; replace the name with yours"
+        }
+      ],
+      "output": "DRIVER    VOLUME NAME\nlocal     orphan-data\nlocal     orphan-uploads\norphan-uploads"
+    },
+    {
+      "id": "cap-logs",
+      "title": "Cap container logs for the future",
+      "body": "Set a maximum size per log file and a number of files to keep in /etc/docker/daemon.json, then restart Docker. The limit applies only to containers created after that, so recreate your services.",
+      "file": {
+        "path": "/etc/docker/daemon.json",
+        "content": "{\n  \"log-driver\": \"json-file\",\n  \"log-opts\": { \"max-size\": \"10m\", \"max-file\": \"3\" }\n}"
+      },
+      "commands": [
+        {
+          "command": "sudo systemctl restart docker",
+          "caption": "Loads the new daemon settings"
+        },
+        {
+          "command": "docker compose up -d --force-recreate",
+          "caption": "Recreates the project's containers so they pick up the limit"
+        },
+        {
+          "command": "docker inspect --format '{{.HostConfig.LogConfig}}' shop-web-1",
+          "caption": "Shows the log settings of one container"
+        }
+      ],
+      "output": "{json-file map[max-file:3 max-size:10m]}",
+      "note": "Restarting Docker restarts every container on the host. In the test run, containers without a restart policy stayed stopped afterwards until docker compose up -d brought them back."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Adding --volumes to a prune",
+      "body": "docker system prune -a --volumes removes anonymous volumes that no container uses. In the test run it kept the named volumes but deleted the anonymous volume a stopped Redis service had written to. Remove volumes by name instead."
+    },
+    {
+      "title": "Running the glob outside a root shell",
+      "body": "sudo du -sh /var/lib/docker/containers/*/*-json.log fails with \"No such file or directory\": your own shell expands the * and cannot read that folder. Wrap it in sudo sh -c '…' as above."
+    },
+    {
+      "title": "Expecting daemon.json to shrink old containers",
+      "body": "The log limit applies to containers created after the change. Existing ones keep their old setting until they are recreated."
+    },
+    {
+      "title": "Only looking at Docker",
+      "body": "If docker system df looks small but the disk is full, the space is elsewhere: system logs, backups, or files an app writes outside a volume."
+    }
+  ],
+  "capstio": {
+    "intro": "Capstio treats a Docker cleanup as a dangerous command. The demo below shows how a dangerous command asks for the host name before it runs.",
+    "visual": "danger",
+    "points": [
+      {
+        "title": "Preview before cleanup",
+        "body": "Before a cleanup, Capstio shows how much space it will reclaim and leaves volumes with data unselected."
+      },
+      {
+        "title": "Type the host name to confirm",
+        "body": "Cleanup counts as dangerous, so it runs only after you type the host name back."
+      },
+      {
+        "title": "Disk alerts while the app is open",
+        "body": "Capstio sends a macOS notification when disk usage crosses the threshold you set."
+      }
+    ],
+    "note": "Disk alerts are macOS notifications and run only while Capstio is open. This is not 24/7 monitoring."
+  },
+  "features": [
+    "docker",
+    "alerts"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Docker Engine 29.1.3 and Docker Compose 2.40.3 from the Ubuntu archive"
+  }
+}

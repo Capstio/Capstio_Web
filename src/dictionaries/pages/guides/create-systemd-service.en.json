@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "title": "Create a systemd service for a Node.js or Python worker",
+    "description": "Write a systemd unit for a Node.js or Python worker, check it, run daemon-reload, enable it at boot and read its logs. The unit and every command tested on Ubuntu 24.04."
+  },
+  "name": "Create a systemd service",
+  "title": "Create a systemd service for a Node.js or Python worker",
+  "problem": "You have a worker script that should run all the time, restart when it crashes and start again after a reboot, without screen or nohup.",
+  "summary": "Write the unit, verify it, daemon-reload, enable --now, and check it starts after a reboot.",
+  "steps": [
+    {
+      "id": "write",
+      "title": "Write the unit file",
+      "body": "Create the file as root with your editor. After= and Wants= start the worker once the network is up. User= runs it as that user instead of root. ExecStart= needs the full path to the program. Restart=on-failure brings it back after a crash, RestartSec= waits between tries. WantedBy=multi-user.target is what enable hooks into at boot.",
+      "file": {
+        "path": "/etc/systemd/system/worker.service",
+        "content": "[Unit]\nDescription=Queue worker (Node.js)\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=simple\nUser=deploy\nWorkingDirectory=/home/deploy/worker\nExecStart=/usr/bin/node worker.js\nEnvironment=NODE_ENV=production\nRestart=on-failure\nRestartSec=5\n\n[Install]\nWantedBy=multi-user.target"
+      }
+    },
+    {
+      "id": "python",
+      "title": "For a Python worker",
+      "body": "The same unit works for Python with two changes in [Service]: ExecStart=/usr/bin/python3 -u worker.py, and a Description that says Python. -u turns off output buffering so print() lines reach the journal as they happen.",
+      "note": "In the test run, a Python worker started without -u (or PYTHONUNBUFFERED=1) wrote nothing to the journal for as long as we watched; with -u its lines showed up every two seconds."
+    },
+    {
+      "id": "load",
+      "title": "Check it, load it, enable it",
+      "body": "systemd-analyze verify catches typos and bad paths before you start anything; no output means no problem found. daemon-reload makes systemd read the new file. enable --now starts the worker and turns on start at boot in one command.",
+      "commands": [
+        {
+          "command": "sudo systemd-analyze verify /etc/systemd/system/worker.service",
+          "caption": "Checks the unit file for errors"
+        },
+        {
+          "command": "sudo systemctl daemon-reload",
+          "caption": "Reads the new or changed unit files"
+        },
+        {
+          "command": "sudo systemctl enable --now worker",
+          "caption": "Starts the worker now and at every boot"
+        }
+      ],
+      "output": "Created symlink /etc/systemd/system/multi-user.target.wants/worker.service → /etc/systemd/system/worker.service."
+    },
+    {
+      "id": "check",
+      "title": "Check that it runs, and follow its log",
+      "body": "status should read active (running) and enabled. journalctl -u -f follows the worker's output until Ctrl-C.",
+      "commands": [
+        {
+          "command": "systemctl status worker",
+          "caption": "State and whether it starts at boot"
+        },
+        {
+          "command": "sudo journalctl -u worker -f",
+          "caption": "Follows the worker's output"
+        }
+      ],
+      "output": "● worker.service - Queue worker (Node.js)\n     Loaded: loaded (/etc/systemd/system/worker.service; enabled; preset: enabled)\n     Active: active (running) since Wed 2026-12-16 03:54:29 UTC; 5s ago\n   Main PID: 6117 (node)\nDec 16 03:54:29 web-1 systemd[1]: Started worker.service - Queue worker (Node.js).\nDec 16 03:54:31 web-1 node[6117]: node worker: job 1 done\nDec 16 03:54:33 web-1 node[6117]: node worker: job 2 done",
+      "note": "In the test run we rebooted the server: worker.service came back on its own, while a unit that had only been started, not enabled, stayed down."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Editing the unit without daemon-reload",
+      "body": "systemd keeps the old version. In the test run it warned \"The unit file, source configuration file or drop-ins of worker-py.service changed on disk. Run 'systemctl daemon-reload' to reload units.\""
+    },
+    {
+      "title": "Pointing ExecStart at an nvm node",
+      "body": "A path to a Node version that is not there gave status=203/EXEC in the test run. Use the full path of a node binary that every user can reach, such as /usr/bin/node."
+    },
+    {
+      "title": "start instead of enable",
+      "body": "systemctl start runs it now only. Without enable it does not come back after a reboot."
+    },
+    {
+      "title": "Running the worker as root",
+      "body": "Leave out User= and the worker runs as root. Give it its own user with only the access it needs."
+    }
+  ],
+  "capstio": {
+    "intro": "Once the unit runs, Capstio lists it in the Apps list with your Compose and PM2 apps. Try the list in the demo below, which runs in your browser with sample data.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Your unit in the Apps list",
+        "body": "Capstio scans the server over SSH for systemd units and lists them next to Compose and PM2 apps, with Restart, Stop and Start."
+      },
+      {
+        "title": "journald logs",
+        "body": "Read the unit's logs from journald, filter by ERROR, WARN and INFO, and search with keyword highlighting."
+      },
+      {
+        "title": "Edit files owned by root",
+        "body": "Root-owned files open through sudo in Capstio's editor, which backs up the file on the server before every save."
+      }
+    ],
+    "note": "Capstio uses the systemd already on the server and installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "apps",
+    "safeConfig"
+  ],
+  "technology": [
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with systemd 255"
+  }
+}

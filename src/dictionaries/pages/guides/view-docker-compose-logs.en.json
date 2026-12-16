@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "title": "View Docker Compose logs for one service: follow, search, export",
+    "description": "Follow the logs of one Docker Compose service, limit them by time, search for errors and save them to a file. Every command tested on Ubuntu 24.04."
+  },
+  "name": "View Compose logs",
+  "title": "Follow, search and export the logs of one Compose service",
+  "problem": "Something is wrong with one service of a Compose stack and you need its log: live, from a time window, filtered for errors, or saved to send to someone.",
+  "summary": "Follow one service, limit by time, grep for errors and save a copy with timestamps.",
+  "steps": [
+    {
+      "id": "follow",
+      "title": "Follow one service live",
+      "body": "-f keeps the log open and prints new lines as they arrive; Ctrl-C stops it. --tail starts from the last lines instead of the whole history, which on a busy service can be very long.",
+      "commands": [
+        {
+          "command": "docker compose logs -f --tail 3 web",
+          "caption": "The last three lines, then every new line until Ctrl-C"
+        }
+      ],
+      "output": "web-1  | 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET / HTTP/1.1\" 200 615 \"-\" \"curl/8.5.0\" \"-\"\nweb-1  | 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\"\nweb-1  | 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET /missing.php HTTP/1.1\" 404 153 \"-\" \"curl/8.5.0\" \"-\""
+    },
+    {
+      "id": "window",
+      "title": "Limit to a time window",
+      "body": "--since takes a duration such as 30m or 2h, or a timestamp. -t adds the time Docker received each line, which helps when the app does not print its own.",
+      "commands": [
+        {
+          "command": "docker compose logs --since 30m web",
+          "caption": "Everything web printed in the last 30 minutes"
+        },
+        {
+          "command": "docker compose logs -t --tail 2 web",
+          "caption": "The last two lines with Docker's timestamps"
+        }
+      ],
+      "output": "web-1  | 2026-12-16T03:51:00.248733969Z 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\"\nweb-1  | 2026-12-16T03:51:00.248749552Z 172.18.0.1 - - [16/Dec/2026:03:51:00 +0000] \"GET /missing.php HTTP/1.1\" 404 153 \"-\" \"curl/8.5.0\" \"-\""
+    },
+    {
+      "id": "search",
+      "title": "Search for errors",
+      "body": "Pipe the log through grep. --no-color removes the colour codes Compose adds to the prefix, so grep and files see plain text; -i ignores case.",
+      "commands": [
+        {
+          "command": "docker compose logs --no-color web | grep -i error",
+          "caption": "Only the lines that mention error"
+        }
+      ],
+      "output": "web-1  | 2026/12/16 03:51:00 [error] 31#31: *2 open() \"/usr/share/nginx/html/missing.php\" failed (2: No such file or directory), client: 172.18.0.1, server: localhost, request: \"GET /missing.php HTTP/1.1\", host: \"localhost:8080\""
+    },
+    {
+      "id": "export",
+      "title": "Save a copy to a file",
+      "body": "Redirect the output to a file you can download or attach. Keep --timestamps so the copy still says when each line happened.",
+      "commands": [
+        {
+          "command": "docker compose logs --no-color --timestamps web > web.log",
+          "caption": "Writes the whole log of web to web.log"
+        },
+        {
+          "command": "wc -l web.log",
+          "caption": "Counts the lines saved"
+        }
+      ],
+      "output": "28 web.log",
+      "note": "A log file can hold IP addresses, emails or tokens an app printed. Check it before you send it to anyone."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Expecting logs from before a recreate",
+      "body": "docker compose logs reads the current container. In the test run, after up -d recreated web, the lines from the old container were gone. Save a copy before you recreate."
+    },
+    {
+      "title": "Leaving out the service name",
+      "body": "Without a name you get every service interleaved, which is hard to read and to grep."
+    },
+    {
+      "title": "Following without --tail",
+      "body": "-f alone first prints the whole history: in the test run it printed all 94 lines before waiting for new ones. On a service that has run for weeks that is a lot of output over SSH."
+    },
+    {
+      "title": "Looking in the wrong place",
+      "body": "Compose only sees what the app writes to stdout and stderr. An app that writes to its own file inside the container needs that file read instead."
+    }
+  ],
+  "capstio": {
+    "intro": "In Capstio the logs of a Compose app open from the Apps list. The console below shows the command each action stands for, for Compose, PM2 and systemd.",
+    "visual": "command",
+    "points": [
+      {
+        "title": "Logs from the Apps list",
+        "body": "Open the logs of a container, Compose app, PM2 process, systemd unit, journald or a log file from the same place."
+      },
+      {
+        "title": "Filter and highlight",
+        "body": "Filter by ERROR, WARN and INFO, and search with keyword highlighting."
+      },
+      {
+        "title": "The command stays visible",
+        "body": "Each action shows the equivalent shell command with a copy button, so you can run it yourself in a terminal."
+      }
+    ],
+    "note": "Logs are read over standard SSH; Capstio installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "apps",
+    "docker"
+  ],
+  "technology": [
+    "dockerManager"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Docker Engine 29.1.3 and Docker Compose 2.40.3 from the Ubuntu archive"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "meta": {
+    "title": "Sửa cấu hình Nginx an toàn: sao lưu, nginx -t, reload, khôi phục",
+    "description": "Sửa cấu hình site Nginx trên server đang chạy: sao lưu file, kiểm tra bằng nginx -t, reload mà site không sập, và khôi phục bản cũ nếu hỏng. Đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Sửa cấu hình Nginx an toàn",
+  "title": "Sửa cấu hình Nginx mà không làm sập site",
+  "problem": "Bạn cần sửa cấu hình Nginx trên server đang chạy thật, và một lỗi gõ nhầm không được phép làm mọi site trên đó ngừng hoạt động.",
+  "summary": "Sao lưu, sửa, nginx -t, reload, và biết cách trả lại file cũ.",
+  "steps": [
+    {
+      "id": "backup",
+      "title": "Sao lưu file trước",
+      "body": "Copy file ra ngay cạnh nó trước khi sửa. -p giữ nguyên chủ sở hữu, quyền và thời gian. Để bản sao trong sites-available, nơi Nginx không nạp, tuyệt đối không để trong sites-enabled hay conf.d.",
+      "commands": [
+        {
+          "command": "sudo cp -p /etc/nginx/sites-available/default /etc/nginx/sites-available/default.bak",
+          "caption": "Copy cấu hình site ra default.bak"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "title": "Sửa, rồi kiểm tra trước khi làm gì khác",
+      "body": "Sửa file bằng trình soạn thảo với quyền root. Sau đó chạy nginx -t: lệnh đọc mọi file Nginx sẽ nạp và báo file cùng số dòng của lỗi đầu tiên, mà không đụng tới server đang chạy.",
+      "commands": [
+        {
+          "command": "sudo nginx -t",
+          "caption": "Kiểm tra toàn bộ cấu hình"
+        }
+      ],
+      "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    {
+      "id": "reload",
+      "title": "Reload, rồi kiểm tra site",
+      "body": "reload chạy các worker mới với cấu hình mới và để worker cũ xử lý nốt request đang dở. Sau đó gọi thử một trang để thấy thay đổi đã có hiệu lực.",
+      "commands": [
+        {
+          "command": "sudo systemctl reload nginx",
+          "caption": "Áp dụng cấu hình mới mà không dừng Nginx"
+        },
+        {
+          "command": "curl -s localhost/health",
+          "caption": "Gọi location mà bài thử vừa thêm"
+        }
+      ],
+      "output": "ok"
+    },
+    {
+      "id": "diff",
+      "title": "Xem lại những gì đã đổi",
+      "body": "diff -u so bản sao lưu với file đang dùng. Dòng có dấu + là thêm vào, dòng có dấu - là bị bỏ. Nên xem trước khi đóng phiên làm việc.",
+      "commands": [
+        {
+          "command": "diff -u /etc/nginx/sites-available/default.bak /etc/nginx/sites-available/default",
+          "caption": "Hiện thay đổi theo từng dòng"
+        }
+      ],
+      "output": "@@ -45,6 +45,10 @@\n \n \tserver_name _;\n \n+\tlocation = /health {\n+\t\treturn 200 \"ok\\n\";\n+\t}\n+\n \tlocation / {"
+    },
+    {
+      "id": "restore",
+      "title": "Khôi phục bản sao lưu nếu hỏng",
+      "body": "Nếu nginx -t báo lỗi mà bạn chưa thấy nguyên nhân, hoặc site chạy sai sau khi reload, copy bản sao lưu về, kiểm tra rồi reload. Dấu && dừng chuỗi lệnh ngay ở lệnh đầu tiên thất bại.",
+      "commands": [
+        {
+          "command": "sudo cp -p /etc/nginx/sites-available/default.bak /etc/nginx/sites-available/default && sudo nginx -t && sudo systemctl reload nginx",
+          "caption": "Trả file cũ về, kiểm tra rồi reload"
+        }
+      ],
+      "output": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "restart thay vì reload",
+      "body": "Với cấu hình lỗi, lúc chạy thử systemctl reload nginx báo thất bại nhưng site vẫn trả lời bằng cấu hình cũ. systemctl restart nginx thì dừng hẳn Nginx và site không còn trả lời."
+    },
+    {
+      "title": "Để bản sao lưu trong sites-enabled",
+      "body": "Nginx nạp mọi file trong sites-enabled. Một bản sao để quên ở đó khiến nginx -t báo lỗi \"a duplicate default server for 0.0.0.0:80\"."
+    },
+    {
+      "title": "nginx -t mà không có sudo",
+      "body": "Với user thường, nginx -t báo cú pháp ổn rồi lại thất bại ở open() \"/run/nginx.pid\" failed (13: Permission denied). Lỗi đó là do quyền, không phải do chỗ bạn sửa."
+    },
+    {
+      "title": "Đóng phiên quá sớm",
+      "body": "Giữ phiên SSH cho tới khi đã gọi thử site và xem kết quả."
+    }
+  ],
+  "capstio": {
+    "intro": "Trình soạn thảo của Capstio kiểm tra cú pháp Nginx ngay khi bạn gõ và sao lưu file trên server trước khi lưu. Bản demo bên dưới cho thấy trình soạn thảo với một file .env, chạy trên trình duyệt với dữ liệu mẫu.",
+    "visual": "files",
+    "points": [
+      {
+        "title": "Sao lưu trước mỗi lần lưu",
+        "body": "Capstio sao lưu file trên server trước mỗi lần lưu. Xem lại các bản sao lưu, so sánh hai phiên bản cạnh nhau và khôi phục chỉ với một cú bấm."
+      },
+      {
+        "title": "Cú pháp Nginx ngay khi gõ",
+        "body": "Trình soạn thảo tô màu Nginx, YAML, .env, JSON và Caddyfile và báo lỗi cú pháp theo số dòng ngay khi bạn gõ."
+      },
+      {
+        "title": "nginx -t sau khi lưu",
+        "body": "Sau khi bạn lưu một file Nginx, Capstio chạy nginx -t trên server, nên file lỗi hiện ra trước khi bạn reload."
+      },
+      {
+        "title": "File thuộc root",
+        "body": "File thuộc root, như các file dưới /etc/nginx, mở qua sudo, không cần copy ra chỗ khác để sửa."
+      }
+    ],
+    "note": "Capstio sửa file có sẵn trên server qua SFTP và không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "safeConfig",
+    "terminal"
+  ],
+  "technology": [],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với nginx 1.24.0 từ kho Ubuntu"
+  }
+}

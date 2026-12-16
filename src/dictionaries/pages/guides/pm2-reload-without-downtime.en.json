@@ -1,0 +1,121 @@
+{
+  "meta": {
+    "title": "pm2 reload vs pm2 restart: deploy Node.js without downtime",
+    "description": "When pm2 reload keeps a Node.js app answering and when it does not, how it differs from pm2 restart, and how pm2 save and pm2 startup bring apps back after a reboot. Measured on Ubuntu 24.04."
+  },
+  "name": "pm2 reload vs restart",
+  "title": "pm2 reload or pm2 restart, and saving the process list",
+  "problem": "You deployed new code to a Node.js app under PM2 and want it live without dropping requests, and still running after the server reboots.",
+  "summary": "Reload in cluster mode for no dropped requests, then pm2 save and pm2 startup so it survives a reboot.",
+  "steps": [
+    {
+      "id": "cluster",
+      "title": "Run the app in cluster mode",
+      "body": "pm2 reload replaces instances one at a time, so another one keeps answering. That only works with two or more instances in cluster mode: -i sets the number of instances, and -i max uses one per CPU core.",
+      "commands": [
+        {
+          "command": "pm2 start api.js -i 2 --name api",
+          "caption": "Starts two instances of api.js in cluster mode"
+        },
+        {
+          "command": "pm2 list",
+          "caption": "The mode column should read cluster"
+        }
+      ],
+      "output": "│ 0  │ api    │ default     │ N/A     │ cluster │ 2715     │ 0s     │ 0    │ online    │ 0%       │ 56.9mb   │ deploy   │ disabled │\n│ 1  │ api    │ default     │ N/A     │ cluster │ 2725     │ 0s     │ 0    │ online    │ 0%       │ 56.9mb   │ deploy   │ disabled │"
+    },
+    {
+      "id": "reload",
+      "title": "Reload instead of restart",
+      "body": "restart stops every instance and starts them again; reload starts a new instance, waits for it, then stops an old one. To see the difference we sent 300 requests to the app while each command ran.",
+      "commands": [
+        {
+          "command": "pm2 reload api",
+          "caption": "Replaces instances one by one"
+        },
+        {
+          "command": "pm2 restart api",
+          "caption": "Stops and starts every instance"
+        }
+      ],
+      "output": "Use --update-env to update environment variables\n[PM2] Applying action reloadProcessId on app [api](ids: [ 0, 1 ])\n[PM2] [api](0) ✓\n[PM2] [api](1) ✓",
+      "note": "In our run, all 300 requests got an answer during pm2 reload, and one failed during pm2 restart. The same test on a single instance in fork mode dropped 12 of 300 during pm2 reload: in fork mode reload is a restart."
+    },
+    {
+      "id": "save",
+      "title": "Save the process list",
+      "body": "pm2 save writes the apps running now to ~/.pm2/dump.pm2. That file is what PM2 brings back at boot, so run it again whenever you add or remove an app.",
+      "commands": [
+        {
+          "command": "pm2 save",
+          "caption": "Saves the current list of apps"
+        }
+      ],
+      "output": "[PM2] Saving current process list...\n[PM2] Successfully saved in /home/deploy/.pm2/dump.pm2"
+    },
+    {
+      "id": "startup",
+      "title": "Start PM2 at boot",
+      "body": "pm2 startup does not change anything by itself when run as a normal user: it prints the command that creates a systemd unit for your user. Copy that line, with your own paths, and run it.",
+      "commands": [
+        {
+          "command": "pm2 startup",
+          "caption": "Prints the command to run with sudo"
+        },
+        {
+          "command": "sudo env PATH=$PATH:/usr/bin /usr/local/lib/node_modules/pm2/bin/pm2 startup systemd -u deploy --hp /home/deploy",
+          "caption": "The line pm2 startup printed in our test; yours will have your paths"
+        },
+        {
+          "command": "systemctl is-enabled pm2-deploy",
+          "caption": "Confirms the unit starts at boot"
+        }
+      ],
+      "output": "[PM2] Init System found: systemd\n[PM2] To setup the Startup Script, copy/paste the following command:\nsudo env PATH=$PATH:/usr/bin /usr/local/lib/node_modules/pm2/bin/pm2 startup systemd -u deploy --hp /home/deploy\n…\nCreated symlink /etc/systemd/system/multi-user.target.wants/pm2-deploy.service → /etc/systemd/system/pm2-deploy.service.\nenabled",
+      "note": "In the test run, after a reboot the pm2-deploy unit was active and both api instances were back. The shop user, which had no startup unit, came back with no apps."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Expecting reload to help in fork mode",
+      "body": "With one instance there is nothing to keep answering while it reloads. Use cluster mode with -i 2 or more."
+    },
+    {
+      "title": "Skipping pm2 save",
+      "body": "PM2 restores the list saved last time, not what is running now. In the test run, an app started after the last pm2 save was gone after the reboot; the saved api instances came back."
+    },
+    {
+      "title": "New environment variables after reload",
+      "body": "Both commands print \"Use --update-env to update environment variables\": without that flag the app keeps the environment it started with."
+    }
+  ],
+  "capstio": {
+    "intro": "PM2 apps in Capstio carry a Reload button next to Restart and Stop. Try them in the demo below, which runs in your browser with sample data.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "Reload, Restart, Stop",
+        "body": "PM2 apps in the Apps list carry Reload as well as Restart and Stop, and each button shows the pm2 command it runs, with a copy button."
+      },
+      {
+        "title": "Restart loops stand out",
+        "body": "Apps stuck restarting over and over are highlighted in the list."
+      },
+      {
+        "title": "Logs after a deploy",
+        "body": "Open the app's logs right after a reload, filter by ERROR, WARN and INFO, and search with keyword highlighting."
+      }
+    ],
+    "note": "Capstio uses the PM2 already on the server and installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "apps"
+  ],
+  "technology": [
+    "pm2Gui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Node.js 18.19.1 and PM2 7.1.4"
+  }
+}

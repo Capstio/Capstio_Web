@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "title": "systemd service failed: find out why and restart it",
+    "description": "Find why a systemd unit failed with systemctl status and journalctl -u, fix the cause, clear the start limit and restart it. Every command tested on Ubuntu 24.04."
+  },
+  "name": "Why a systemd service failed",
+  "title": "Find out why a systemd service failed, and start it again",
+  "problem": "systemctl says a service failed, and you need the reason before you restart it, or it will only fail again.",
+  "summary": "Read status and journalctl -u with sudo, fix the cause, reset the start limit and restart.",
+  "steps": [
+    {
+      "id": "failed",
+      "title": "List the failed units",
+      "body": "systemctl --failed lists every unit in the failed state, so you know the exact unit name to use next.",
+      "commands": [
+        {
+          "command": "systemctl --failed",
+          "caption": "Every unit in the failed state"
+        }
+      ],
+      "output": "  UNIT        LOAD   ACTIVE SUB    DESCRIPTION\n● api.service loaded failed failed Shop API"
+    },
+    {
+      "id": "status",
+      "title": "Read the status, with sudo",
+      "body": "systemctl status shows the state, the exit code and the last log lines. Run it with sudo: as a normal user outside the adm group, the log lines are left out and you only see the exit code.",
+      "commands": [
+        {
+          "command": "sudo systemctl status api",
+          "caption": "State, exit code and the last log lines of api.service"
+        }
+      ],
+      "output": "× api.service - Shop API\n     Loaded: loaded (/etc/systemd/system/api.service; disabled; preset: enabled)\n     Active: failed (Result: exit-code) since Wed 2026-12-16 03:53:08 UTC; 2s ago\n    Process: 5641 ExecStart=/usr/bin/node server.js (code=exited, status=1/FAILURE)\n   Main PID: 5641 (code=exited, status=1/FAILURE)\n\nDec 16 03:53:08 web-1 systemd[1]: api.service: Scheduled restart job, restart counter is at 5.\nDec 16 03:53:08 web-1 systemd[1]: api.service: Start request repeated too quickly.\nDec 16 03:53:08 web-1 systemd[1]: api.service: Failed with result 'exit-code'.\nDec 16 03:53:08 web-1 systemd[1]: Failed to start api.service - Shop API."
+    },
+    {
+      "id": "journal",
+      "title": "Read the unit's log",
+      "body": "journalctl -u shows everything the unit printed. -n sets how many lines, --no-pager prints them straight to the terminal. The app's own error is usually a few lines above systemd's \"Failed\" lines.",
+      "commands": [
+        {
+          "command": "sudo journalctl -u api -n 20 --no-pager",
+          "caption": "The last 20 lines api.service wrote to the journal"
+        }
+      ],
+      "output": "Dec 16 03:53:07 web-1 node[5641]: Error: ENOENT: no such file or directory, open '/home/deploy/api/config.json'\nDec 16 03:53:07 web-1 node[5641]:     at Object.openSync (node:fs:596:3)\n…\nDec 16 03:53:07 web-1 systemd[1]: api.service: Main process exited, code=exited, status=1/FAILURE\nDec 16 03:53:07 web-1 systemd[1]: api.service: Failed with result 'exit-code'."
+    },
+    {
+      "id": "unit",
+      "title": "Check what the unit runs",
+      "body": "systemctl cat prints the unit file systemd actually loaded, with any drop-ins. Compare ExecStart, WorkingDirectory and User with what the error says. Here the app could not find config.json in its working folder.",
+      "commands": [
+        {
+          "command": "systemctl cat api",
+          "caption": "The unit file as systemd loaded it"
+        }
+      ],
+      "output": "# /etc/systemd/system/api.service\n[Unit]\nDescription=Shop API\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nUser=deploy\nWorkingDirectory=/home/deploy/api\nExecStart=/usr/bin/node server.js\nRestart=on-failure\nRestartSec=1\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+      "id": "restart",
+      "title": "Fix the cause, then start it again",
+      "body": "Fix what the log named (here, create the missing config.json). If you edited the unit file, run sudo systemctl daemon-reload first. A unit that crashed several times in a row hits systemd's start limit and refuses to start for a short while; reset-failed clears that.",
+      "commands": [
+        {
+          "command": "sudo systemctl reset-failed api",
+          "caption": "Clears the failed state and the start limit"
+        },
+        {
+          "command": "sudo systemctl restart api",
+          "caption": "Starts the unit again"
+        },
+        {
+          "command": "systemctl status api",
+          "caption": "Should now read active (running)"
+        }
+      ],
+      "output": "● api.service - Shop API\n     Loaded: loaded (/etc/systemd/system/api.service; disabled; preset: enabled)\n     Active: active (running) since Wed 2026-12-16 03:53:18 UTC; 1s ago\n   Main PID: 5677 (node)",
+      "note": "In the test run, starting the unit right after it hit the limit failed again, even with config.json back in place. After reset-failed it started at once."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Reading the journal without sudo",
+      "body": "As a normal user outside adm or systemd-journal, journalctl -u hid systemd's own messages in the test run, and systemctl status showed no log lines at all."
+    },
+    {
+      "title": "Filtering with -p err",
+      "body": "systemd records an app's output at the info level. journalctl -u api -p err showed only systemd's \"Failed to start\" line, not the app's error."
+    },
+    {
+      "title": "Restarting in a loop",
+      "body": "Restarting without fixing the cause only hits the start limit again. Read the log first."
+    },
+    {
+      "title": "Forgetting that disabled does not mean stopped",
+      "body": "Loaded: …; disabled means the unit does not start at boot. It can still be running now, and it will not come back after a reboot unless you enable it."
+    }
+  ],
+  "capstio": {
+    "intro": "In Capstio, systemd units sit in the Apps list with Docker Compose and PM2 apps. The console below shows the command behind each action, for all three.",
+    "visual": "command",
+    "points": [
+      {
+        "title": "systemd in the Apps list",
+        "body": "Capstio finds systemd units over SSH and gives them the same Restart, Stop and Start controls as Compose and PM2 apps."
+      },
+      {
+        "title": "journald logs, filtered",
+        "body": "Read a unit's logs from journald, filter by ERROR, WARN and INFO, and search with keyword highlighting."
+      },
+      {
+        "title": "Restart loops stand out",
+        "body": "Apps stuck restarting over and over are highlighted, so a crashing unit shows up before it hits the start limit."
+      }
+    ],
+    "note": "Capstio uses the systemd already on the server and installs nothing on the VPS. The Free plan covers one server."
+  },
+  "features": [
+    "apps",
+    "terminal"
+  ],
+  "technology": [
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with systemd 255"
+  }
+}

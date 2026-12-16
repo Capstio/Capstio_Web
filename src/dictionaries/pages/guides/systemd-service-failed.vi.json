@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "title": "Service systemd bị failed: tìm nguyên nhân và chạy lại",
+    "description": "Tìm lý do một unit systemd bị failed bằng systemctl status và journalctl -u, sửa nguyên nhân, xoá giới hạn khởi động và chạy lại. Mọi lệnh đã chạy thử trên Ubuntu 24.04."
+  },
+  "name": "Vì sao service systemd failed",
+  "title": "Tìm lý do một service systemd bị failed, rồi chạy lại",
+  "problem": "systemctl báo một service bị failed, và bạn cần biết lý do trước khi restart, nếu không nó sẽ lại failed.",
+  "summary": "Đọc status và journalctl -u với sudo, sửa nguyên nhân, xoá giới hạn khởi động rồi restart.",
+  "steps": [
+    {
+      "id": "failed",
+      "title": "Liệt kê các unit bị failed",
+      "body": "systemctl --failed liệt kê mọi unit đang ở trạng thái failed, để bạn biết chính xác tên unit cần dùng ở bước sau.",
+      "commands": [
+        {
+          "command": "systemctl --failed",
+          "caption": "Mọi unit đang failed"
+        }
+      ],
+      "output": "  UNIT        LOAD   ACTIVE SUB    DESCRIPTION\n● api.service loaded failed failed Shop API"
+    },
+    {
+      "id": "status",
+      "title": "Đọc status, với sudo",
+      "body": "systemctl status cho biết trạng thái, mã thoát và vài dòng log cuối. Hãy chạy với sudo: với user thường không thuộc nhóm adm, các dòng log bị lược đi và bạn chỉ thấy mã thoát.",
+      "commands": [
+        {
+          "command": "sudo systemctl status api",
+          "caption": "Trạng thái, mã thoát và vài dòng log cuối của api.service"
+        }
+      ],
+      "output": "× api.service - Shop API\n     Loaded: loaded (/etc/systemd/system/api.service; disabled; preset: enabled)\n     Active: failed (Result: exit-code) since Wed 2026-12-16 03:53:08 UTC; 2s ago\n    Process: 5641 ExecStart=/usr/bin/node server.js (code=exited, status=1/FAILURE)\n   Main PID: 5641 (code=exited, status=1/FAILURE)\n\nDec 16 03:53:08 web-1 systemd[1]: api.service: Scheduled restart job, restart counter is at 5.\nDec 16 03:53:08 web-1 systemd[1]: api.service: Start request repeated too quickly.\nDec 16 03:53:08 web-1 systemd[1]: api.service: Failed with result 'exit-code'.\nDec 16 03:53:08 web-1 systemd[1]: Failed to start api.service - Shop API."
+    },
+    {
+      "id": "journal",
+      "title": "Đọc log của unit",
+      "body": "journalctl -u hiện mọi thứ unit đã in ra. -n đặt số dòng, --no-pager in thẳng ra terminal. Lỗi của chính app thường nằm vài dòng phía trên các dòng \"Failed\" của systemd.",
+      "commands": [
+        {
+          "command": "sudo journalctl -u api -n 20 --no-pager",
+          "caption": "20 dòng cuối api.service ghi vào journal"
+        }
+      ],
+      "output": "Dec 16 03:53:07 web-1 node[5641]: Error: ENOENT: no such file or directory, open '/home/deploy/api/config.json'\nDec 16 03:53:07 web-1 node[5641]:     at Object.openSync (node:fs:596:3)\n…\nDec 16 03:53:07 web-1 systemd[1]: api.service: Main process exited, code=exited, status=1/FAILURE\nDec 16 03:53:07 web-1 systemd[1]: api.service: Failed with result 'exit-code'."
+    },
+    {
+      "id": "unit",
+      "title": "Xem unit chạy gì",
+      "body": "systemctl cat in ra file unit mà systemd thực sự đã nạp, kèm các drop-in. So ExecStart, WorkingDirectory và User với nội dung lỗi. Ở đây app không tìm thấy config.json trong thư mục làm việc.",
+      "commands": [
+        {
+          "command": "systemctl cat api",
+          "caption": "File unit đúng như systemd đã nạp"
+        }
+      ],
+      "output": "# /etc/systemd/system/api.service\n[Unit]\nDescription=Shop API\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nUser=deploy\nWorkingDirectory=/home/deploy/api\nExecStart=/usr/bin/node server.js\nRestart=on-failure\nRestartSec=1\n\n[Install]\nWantedBy=multi-user.target"
+    },
+    {
+      "id": "restart",
+      "title": "Sửa nguyên nhân, rồi chạy lại",
+      "body": "Sửa đúng thứ log đã chỉ ra (ở đây là tạo file config.json còn thiếu). Nếu bạn sửa file unit, chạy sudo systemctl daemon-reload trước. Unit crash nhiều lần liên tiếp sẽ chạm giới hạn khởi động của systemd và từ chối chạy trong một lúc; reset-failed xoá giới hạn đó.",
+      "commands": [
+        {
+          "command": "sudo systemctl reset-failed api",
+          "caption": "Xoá trạng thái failed và giới hạn khởi động"
+        },
+        {
+          "command": "sudo systemctl restart api",
+          "caption": "Chạy lại unit"
+        },
+        {
+          "command": "systemctl status api",
+          "caption": "Giờ phải là active (running)"
+        }
+      ],
+      "output": "● api.service - Shop API\n     Loaded: loaded (/etc/systemd/system/api.service; disabled; preset: enabled)\n     Active: active (running) since Wed 2026-12-16 03:53:18 UTC; 1s ago\n   Main PID: 5677 (node)",
+      "note": "Lúc chạy thử, khởi động unit ngay sau khi nó chạm giới hạn vẫn failed, dù config.json đã có lại. Sau reset-failed thì nó chạy ngay."
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Đọc journal mà không có sudo",
+      "body": "Với user thường không thuộc adm hay systemd-journal, lúc chạy thử journalctl -u ẩn các thông báo của chính systemd, còn systemctl status không hiện dòng log nào."
+    },
+    {
+      "title": "Lọc bằng -p err",
+      "body": "systemd ghi output của app ở mức info. journalctl -u api -p err chỉ hiện dòng \"Failed to start\" của systemd, không hiện lỗi của app."
+    },
+    {
+      "title": "Restart liên tục",
+      "body": "Restart mà chưa sửa nguyên nhân chỉ khiến unit chạm giới hạn khởi động lần nữa. Đọc log trước đã."
+    },
+    {
+      "title": "Nhầm disabled với đang dừng",
+      "body": "Loaded: …; disabled nghĩa là unit không tự chạy lúc khởi động. Lúc này nó vẫn có thể đang chạy, nhưng sẽ không chạy lại sau reboot nếu bạn không enable."
+    }
+  ],
+  "capstio": {
+    "intro": "Trong Capstio, unit systemd nằm trong danh sách Apps cùng app Docker Compose và PM2. Khung bên dưới cho thấy lệnh đứng sau từng thao tác, cho cả ba loại.",
+    "visual": "command",
+    "points": [
+      {
+        "title": "systemd trong danh sách Apps",
+        "body": "Capstio tìm các unit systemd qua SSH và cho chúng cùng nút Restart, Stop và Start như app Compose và PM2."
+      },
+      {
+        "title": "Log journald, có lọc",
+        "body": "Đọc log của unit từ journald, lọc theo ERROR, WARN và INFO, và tìm với từ khoá được tô sáng."
+      },
+      {
+        "title": "Vòng lặp restart hiện rõ",
+        "body": "App bị restart liên tục được tô nổi, nên unit đang crash hiện ra trước khi chạm giới hạn khởi động."
+      }
+    ],
+    "note": "Capstio dùng systemd có sẵn trên server và không cài gì lên VPS. Gói Free dùng cho một server."
+  },
+  "features": [
+    "apps",
+    "terminal"
+  ],
+  "technology": [
+    "systemdGui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS có systemd, chạy trong một container thử nghiệm, với systemd 255"
+  }
+}

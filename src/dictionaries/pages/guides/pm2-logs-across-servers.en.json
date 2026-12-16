@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "title": "Read PM2 logs for every user on a server",
+    "description": "PM2 runs one daemon per Linux user, so pm2 logs only shows yours. Find every PM2 daemon on a server, list each user's apps and read their logs over SSH. Tested on Ubuntu 24.04."
+  },
+  "name": "PM2 logs for every user",
+  "title": "Read PM2 logs for every user on a server",
+  "problem": "pm2 list shows nothing, or not the app you are looking for, because the app runs under another Linux user with a PM2 of its own.",
+  "summary": "Find each user's PM2 daemon, list its apps and read the logs, without starting an empty one as root.",
+  "steps": [
+    {
+      "id": "find-daemons",
+      "title": "Find every PM2 daemon",
+      "body": "Each Linux user that started PM2 has a daemon of its own, named God Daemon, with its home folder in brackets. The [G] in the pattern keeps grep from matching its own process.",
+      "commands": [
+        {
+          "command": "ps -eo user=,args= | grep \"[G]od Daemon\"",
+          "caption": "One line per PM2 daemon: the user, then its PM2 home"
+        }
+      ],
+      "output": "deploy   PM2 v7.1.4: God Daemon (/home/deploy/.pm2)\nshop     PM2 v7.1.4: God Daemon (/home/shop/.pm2)"
+    },
+    {
+      "id": "list",
+      "title": "List each user's apps",
+      "body": "sudo -u runs pm2 as that user, so it talks to that user's daemon. The loop does it for every user found in step 1; put your own user names in it.",
+      "commands": [
+        {
+          "command": "sudo -u shop pm2 list",
+          "caption": "The apps of the shop user"
+        },
+        {
+          "command": "for u in deploy shop; do echo \"== $u\"; sudo -u \"$u\" pm2 list; done",
+          "caption": "The same for several users in one go"
+        }
+      ],
+      "output": "== deploy\n│ 0  │ api    │ default     │ N/A     │ cluster │ 370      │ 2m     │ 0    │ online    │ 0%       │ 52.0mb   │ deploy   │ disabled │\n│ 1  │ api    │ default     │ N/A     │ cluster │ 371      │ 2m     │ 0    │ online    │ 0%       │ 51.8mb   │ deploy   │ disabled │\n== shop\n│ 0  │ worker    │ default     │ N/A     │ fork    │ 1772     │ 10s    │ 0    │ online    │ 0%       │ 52.9mb   │ shop     │ disabled │"
+    },
+    {
+      "id": "read",
+      "title": "Read the logs",
+      "body": "pm2 logs follows the log by default. --nostream prints the last lines and exits, which is what you want in a script or over SSH. --lines sets how many lines, --err shows only the error log.",
+      "commands": [
+        {
+          "command": "sudo -u shop pm2 logs worker --lines 5 --nostream",
+          "caption": "The last lines of both logs of one app"
+        },
+        {
+          "command": "sudo -u shop pm2 logs worker --lines 3 --nostream --err",
+          "caption": "Only the error log"
+        }
+      ],
+      "output": "[TAILING] Tailing last 3 lines for [worker] process (change the value with --lines option)\n/home/shop/.pm2/logs/worker-error.log last 3 lines:\n0|worker   | job 3 failed: upstream timeout\n0|worker   | job 6 failed: upstream timeout\n0|worker   | job 9 failed: upstream timeout"
+    },
+    {
+      "id": "files",
+      "title": "Or read the files directly",
+      "body": "PM2 keeps each app's output in ~/.pm2/logs of the user that runs it: name-out.log and name-error.log, with the instance number added in cluster mode. Reading them with tail works even when the PM2 command is not on your path.",
+      "commands": [
+        {
+          "command": "sudo ls /home/deploy/.pm2/logs/",
+          "caption": "The log files of one user"
+        },
+        {
+          "command": "sudo tail -n 3 /home/shop/.pm2/logs/worker-error.log",
+          "caption": "The last lines of one file"
+        }
+      ],
+      "output": "api-error-0.log\napi-error-1.log\napi-out-0.log\napi-out-1.log\njob 3 failed: upstream timeout"
+    },
+    {
+      "id": "over-ssh",
+      "title": "From your Mac, one server at a time",
+      "body": "You can run the same command over SSH without opening a shell. Repeat it per server, or put it in a loop over your host names.",
+      "commands": [
+        {
+          "command": "ssh deploy@web-1 \"pm2 logs api --lines 5 --nostream\"",
+          "caption": "The last lines of api on web-1, run from your Mac"
+        }
+      ],
+      "output": "[TAILING] Tailing last 5 lines for [api] process (change the value with --lines option)\n/home/deploy/.pm2/logs/api-error-0.log last 5 lines:\n/home/deploy/.pm2/logs/api-error-1.log last 5 lines:\n/home/deploy/.pm2/logs/api-out-1.log last 5 lines:\n1|api      | api listening on 3000, pid 371\n…"
+    }
+  ],
+  "mistakes": [
+    {
+      "title": "Running sudo pm2 list",
+      "body": "It does not show every user's apps. In the test run it started a new, empty PM2 daemon for root and printed an empty table. Use sudo -u with the user's name."
+    },
+    {
+      "title": "Forgetting --nostream in scripts",
+      "body": "Without it pm2 logs keeps following. In the test run, ssh deploy@web-1 \"pm2 logs api --lines 1\" was still running when we stopped it after eight seconds."
+    },
+    {
+      "title": "Reading one instance in cluster mode",
+      "body": "A cluster app writes one file per instance (api-out-0.log, api-out-1.log). Tail one file and you see only half the requests."
+    }
+  ],
+  "capstio": {
+    "intro": "In Capstio, PM2 apps sit in the Apps list with the Compose and systemd apps on the same server. Try the list in the demo below, which runs in your browser with sample data.",
+    "visual": "apps",
+    "points": [
+      {
+        "title": "PM2 next to everything else",
+        "body": "Capstio scans the server over SSH for apps run by PM2, Docker Compose or systemd and lists them together, with the same Restart and Stop controls."
+      },
+      {
+        "title": "Logs you can filter",
+        "body": "Open a PM2 app's logs, filter by ERROR, WARN and INFO, and search with keyword highlighting."
+      },
+      {
+        "title": "The command behind the button",
+        "body": "Every action shows the pm2 command it runs, with a copy button."
+      }
+    ],
+    "note": "Capstio uses the PM2 already on the server and installs nothing on the VPS. If an app is missing from the list, the commands above show which user's PM2 it runs under."
+  },
+  "features": [
+    "apps",
+    "terminal"
+  ],
+  "technology": [
+    "pm2Gui"
+  ],
+  "tested": {
+    "date": "2026-12-16",
+    "system": "Ubuntu 24.04.5 LTS with systemd, in a test container, with Node.js 18.19.1 and PM2 7.1.4"
+  }
+}
