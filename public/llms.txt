@@ -51,6 +51,10 @@ Key facts:
 - [FAQ](https://capstio.app/faq): setup, servers, alerts, AI, privacy and teams.
 - [Release notes](https://capstio.app/release-notes): the latest release.
 - [Get started](https://capstio.app/download): requirements, supported distributions and first steps.
+- [Insights](https://capstio.app/insights): articles on running servers over SSH, with an RSS feed at /insights/rss.xml:
+  - [Free up a disk Docker filled without breaking production](https://capstio.app/insights/docker-disk-full)
+  - [Harden SSH on your VPS without locking yourself out](https://capstio.app/insights/ssh-hardening)
+  - [Why Capstio installs no agent on your server, and what that costs](https://capstio.app/insights/why-no-agent)
 - [Guides](https://capstio.app/guides): twelve task guides, each with the shell commands first (tested on Ubuntu 24.04) and then the same task in Capstio, at /guides/<slug>:
   - [Restart one Docker Compose service](https://capstio.app/guides/restart-docker-compose-service)
   - [Update a Docker Compose image and roll back](https://capstio.app/guides/update-docker-compose-image)
