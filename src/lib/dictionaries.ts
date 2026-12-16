@@ -79,6 +79,10 @@ const loaders = {
     () => import("../dictionaries/pages/technology.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/technology.en.json").then((m) => m.default),
   ),
+  insights: page(
+    () => import("../dictionaries/pages/insights.vi.json").then((m) => m.default),
+    () => import("../dictionaries/pages/insights.en.json").then((m) => m.default),
+  ),
   solutions: page(
     () => import("../dictionaries/pages/solutions.vi.json").then((m) => m.default),
     () => import("../dictionaries/pages/solutions.en.json").then((m) => m.default),

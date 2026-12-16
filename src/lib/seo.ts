@@ -33,14 +33,19 @@ export const siteName = "Capstio";
 export const ogLocales: Record<Locale, string> = { vi: "vi_VN", en: "en_US" };
 
 // Canonical URL and two-way hreflang links of one page (path without a
-// language prefix). x-default points to the default language.
+// language prefix). x-default points to the default language. A page written
+// in only some languages (an untranslated Insights post) passes them as
+// `available`, so no hreflang points at a page that does not exist; its
+// x-default is then the default language if available, else the first one.
 export function pageAlternates(
   lang: Locale,
   path: string,
+  available: readonly Locale[] = locales,
 ): NonNullable<Metadata["alternates"]> {
   const languages: Record<string, string> = {};
-  for (const locale of locales) languages[locale] = localizePath(locale, path);
-  languages["x-default"] = localizePath(defaultLocale, path);
+  for (const locale of available) languages[locale] = localizePath(locale, path);
+  const fallback = available.includes(defaultLocale) ? defaultLocale : (available[0] ?? lang);
+  languages["x-default"] = localizePath(fallback, path);
   return { canonical: localizePath(lang, path), languages };
 }
 
@@ -67,32 +72,59 @@ export function jsonLd(data: object): string {
 // title. Open Graph and Twitter are restated in full because a page's
 // openGraph replaces the layout's instead of merging with it. `noindex`
 // keeps a page out of search results (coming-soon pages); crawlers may still
-// follow its links.
+// follow its links. `available` limits the language versions as in
+// pageAlternates. `article` marks a post: Open Graph type article with its
+// dates. `feed` links an RSS feed (absolute path) from the page's head.
 export async function pageMetadata(
   lang: Locale,
   path: string,
-  { title, description, noindex = false }: { title: string; description: string; noindex?: boolean },
+  {
+    title,
+    description,
+    noindex = false,
+    available = locales,
+    article,
+    feed,
+  }: {
+    title: string;
+    description: string;
+    noindex?: boolean;
+    available?: readonly Locale[];
+    article?: { publishedTime: string; modifiedTime: string; author: string };
+    feed?: { title: string; path: string };
+  },
 ): Promise<Metadata> {
   const { home } = await getDictionary(lang);
   const fullTitle = `${title} · ${siteName}`;
   const images = [
     { url: "/hero/poster-light.jpg", width: 2200, height: 1238, alt: home.hero.videoAlt },
   ];
+  const alternates = pageAlternates(lang, path, available);
+  const shared = {
+    siteName,
+    title: fullTitle,
+    description,
+    url: localizePath(lang, path),
+    locale: ogLocales[lang],
+    alternateLocale: available.filter((l) => l !== lang).map((l) => ogLocales[l]),
+    images,
+  };
   return {
     title,
     description,
     authors: [{ name: "The Capstio Authors" }],
-    alternates: pageAlternates(lang, path),
-    openGraph: {
-      type: "website",
-      siteName,
-      title: fullTitle,
-      description,
-      url: localizePath(lang, path),
-      locale: ogLocales[lang],
-      alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocales[l]),
-      images,
-    },
+    alternates: feed
+      ? { ...alternates, types: { "application/rss+xml": [{ title: feed.title, url: feed.path }] } }
+      : alternates,
+    openGraph: article
+      ? {
+          ...shared,
+          type: "article",
+          publishedTime: article.publishedTime,
+          modifiedTime: article.modifiedTime,
+          authors: [article.author],
+        }
+      : { ...shared, type: "website" },
     twitter: { card: "summary_large_image", title: fullTitle, description, images },
     ...(noindex && { robots: { index: false } }),
   };
@@ -132,6 +164,78 @@ export function faqPageJsonLd(items: { question: string; answer: string }[]) {
 }
 
 const organizationId = `${siteUrl}/#organization`;
+
+// The publisher as search engines see it on article and collection pages.
+const publisherJsonLd = {
+  "@type": "Organization",
+  "@id": organizationId,
+  name: siteName,
+  url: siteUrl,
+  logo: { "@type": "ImageObject", url: `${siteUrl}/apple-icon.png` },
+};
+
+// CollectionPage structured data of a list page, built from the visible
+// items so the two cannot drift.
+export function collectionPageJsonLd(
+  lang: Locale,
+  path: string,
+  { name, description, items }: { name: string; description: string; items: { name: string; path: string }[] },
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name,
+    description,
+    url: absoluteUrl(lang, path),
+    inLanguage: lang,
+    publisher: publisherJsonLd,
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: items.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        url: absoluteUrl(lang, item.path),
+      })),
+    },
+  };
+}
+
+// BlogPosting structured data of one post, from its frontmatter.
+export function blogPostingJsonLd(
+  lang: Locale,
+  path: string,
+  post: {
+    title: string;
+    description: string;
+    date: string;
+    updated: string;
+    author: string;
+    section: string;
+    imageAlt: string;
+  },
+) {
+  const url = absoluteUrl(lang, path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.description,
+    datePublished: post.date,
+    dateModified: post.updated,
+    author: { "@type": "Organization", name: post.author, url: siteUrl },
+    publisher: publisherJsonLd,
+    inLanguage: lang,
+    articleSection: post.section,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    image: {
+      "@type": "ImageObject",
+      url: `${siteUrl}/hero/poster-light.jpg`,
+      caption: post.imageAlt,
+    },
+  };
+}
 
 // The app as a SoftwareApplication node (no @context: it is meant for a
 // @graph, see homeJsonLd). Offers mirror the visible pricing (lib/pricing)

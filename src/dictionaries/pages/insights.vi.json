@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "title": "Insights: vận hành VPS, Docker và SSH",
+    "description": "Ghi chép thực hành về vận hành VPS: Docker, SSH, file cấu hình và bảo mật. Mọi lệnh trong bài đều đã chạy thật, và mỗi bài nói rõ lời khuyên dừng ở đâu."
+  },
+  "title": "Insights",
+  "intro": "Ghi chép về vận hành VPS: Docker, SSH, file cấu hình và bảo mật. Mọi lệnh trong bài đều đã chạy thật, output là output thật, và mỗi bài nói rõ lời khuyên của nó dừng ở đâu.",
+  "feed": {
+    "title": "Capstio Insights",
+    "description": "Ghi chép thực hành về vận hành VPS: Docker, SSH, file cấu hình và bảo mật.",
+    "link": "Nguồn RSS"
+  },
+  "categories": {
+    "label": "Chuyên mục",
+    "all": { "name": "Tất cả bài viết", "description": "Mọi bài, mới nhất trước." },
+    "guides": { "name": "Hướng dẫn", "description": "Giải quyết một việc cụ thể, bằng lệnh và trong Capstio." },
+    "compare": { "name": "So sánh và lựa chọn", "description": "Giúp bạn ra quyết định, có nguồn và ngày so sánh." },
+    "engineering": { "name": "Kỹ thuật và bảo mật", "description": "Capstio hoạt động thế nào, và vì sao lại như vậy." },
+    "product": { "name": "Tin sản phẩm", "description": "Ra mắt và tính năng lớn." }
+  },
+  "list": {
+    "title": "Bài viết",
+    "readingTime": "{minutes} phút đọc",
+    "count": "{count} bài"
+  },
+  "empty": {
+    "body": "Bài cho chuyên mục này đang được viết, mọi lệnh đều được chạy thử trước khi đăng; trong lúc chờ, trang tính năng cho bạn thấy Capstio làm được gì.",
+    "link": "Xem mọi tính năng"
+  },
+  "pagination": {
+    "label": "Trang",
+    "previous": "Bài mới hơn",
+    "next": "Bài cũ hơn",
+    "page": "Trang {page} / {total}"
+  },
+  "post": {
+    "published": "Đăng ngày",
+    "updated": "Cập nhật",
+    "by": "Tác giả",
+    "readingTime": "{minutes} phút đọc",
+    "output": "Kết quả",
+    "back": "Tất cả bài viết"
+  }
+}

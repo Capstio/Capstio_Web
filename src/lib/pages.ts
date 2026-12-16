@@ -1,4 +1,6 @@
 import { competitorHref, competitorSlugs } from "./competitors";
+import { insightHref, insightLocales, insightSlugs, insightsPath } from "./insights";
+import type { Locale } from "./i18n";
 import {
   featureHref,
   featureKeys,
@@ -11,10 +13,12 @@ import {
 // content and goes into the sitemap; "soon" is a short coming-soon page that
 // carries noindex and stays out of the sitemap until it is written. The
 // navigation pages read their paths from lib/site-nav, so changing a href
-// there moves the sitemap entry with it; the rest are literal.
+// there moves the sitemap entry with it; the rest are literal. Insights posts
+// come from their Markdown files (lib/insights) and list only the languages
+// they are written in; every other page exists in every language.
 export type PageKind = "page" | "soon";
 
-export type SitePage = { path: string; kind: PageKind };
+export type SitePage = { path: string; kind: PageKind; locales?: readonly Locale[] };
 
 export const sitePages: readonly SitePage[] = [
   { path: "/", kind: "page" },
@@ -32,14 +36,15 @@ export const sitePages: readonly SitePage[] = [
   { path: solutionHref.indie, kind: "page" },
   { path: solutionHref.startupOps, kind: "page" },
   ...technologyKeys.map((key): SitePage => ({ path: technologyHref[key], kind: "page" })),
-  { path: "/insights", kind: "soon" },
+  { path: insightsPath, kind: "page" },
+  ...insightSlugs().map(
+    (slug): SitePage => ({ path: insightHref(slug), kind: "page", locales: insightLocales(slug) }),
+  ),
   { path: "/about", kind: "page" },
   { path: "/brand", kind: "soon" },
   { path: "/privacy", kind: "soon" },
   { path: "/terms", kind: "soon" },
 ];
 
-// Paths of the pages search engines should index, in sitemap order.
-export const indexedPaths: string[] = sitePages
-  .filter((page) => page.kind === "page")
-  .map((page) => page.path);
+// The pages search engines should index, in sitemap order.
+export const indexedPages: SitePage[] = sitePages.filter((page) => page.kind === "page");
